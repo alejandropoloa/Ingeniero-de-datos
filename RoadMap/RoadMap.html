@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Mando Élite — Alejandro Polo | Data Analyst → Data & AI Engineer Top 1%</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #090b10;
+    --glass-1: rgba(20, 24, 34, 0.62);
+    --glass-2: rgba(28, 34, 48, 0.72);
+    --glass-hover: rgba(36, 43, 60, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-highlight: rgba(255, 255, 255, 0.16);
+    --lane: #f1efe7;
+    --muted: #94a0b8;
+    --amber: #f5a623;
+    --amber-glow: rgba(245, 166, 35, 0.35);
+    --teal: #2dd4bf;
+    --teal-glow: rgba(45, 212, 191, 0.32);
+    --blue: #38bdf8;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --emerald: #34d399;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; scroll-behavior: smooth; }
+  body {
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(245, 166, 35, 0.11), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(45, 212, 191, 0.10), transparent 42%),
+      radial-gradient(circle at 50% 65%, rgba(167, 139, 250, 0.06), transparent 50%);
+    background-attachment: fixed;
+    color: var(--lane);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { color: var(--teal); text-decoration: none; border-bottom: 1px dashed rgba(45,212,191,0.4); transition: all .2s; }
+  a:hover { color: #fff; border-bottom-color: var(--amber); }
+  h1, h2, h3, h4 { font-family: 'Oswald', sans-serif; letter-spacing: .02em; margin: 0; }
+  strong { color: #fff; }
+  code {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: .15em .45em;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .83em;
+    color: #fdba74;
+  }
+
+  /* GLASS UTILITY */
+  .glass {
+    background: var(--glass-1);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* STICKY COCKPIT BAR (ADHD SPRINT + FOCUS MODE) */
+  .cockpit-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(9, 11, 16, 0.80);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 10px 18px;
+  }
+  .cockpit-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .rank-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,166,35,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+  }
+  .rank-xp {
+    color: var(--amber);
+    font-weight: 700;
+    background: rgba(245,166,35,0.14);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .sprint-widget {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--teal);
+    background: rgba(45,212,191,0.08);
+    border: 1px solid rgba(45,212,191,0.25);
+    padding: 5px 12px;
+    border-radius: 8px;
+    min-width: 74px;
+    text-align: center;
+  }
+  .timer-display.running {
+    color: var(--amber);
+    border-color: var(--amber);
+    box-shadow: 0 0 14px rgba(245,166,35,0.25);
+    animation: pulseGlow 1.8s infinite;
+  }
+  @keyframes pulseGlow { 0%,100% { opacity: 1; } 50% { opacity: 0.78; } }
+
+  .chip-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--lane);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip-btn:hover { border-color: var(--amber); color: #fff; transform: translateY(-1px); }
+  .chip-btn.active-focus {
+    background: linear-gradient(135deg, rgba(245,166,35,0.22), rgba(45,212,191,0.22));
+    border-color: var(--amber);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(245,166,35,0.28);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 52px 20px 38px;
+    text-align: center;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .35;
+    background-image: repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,0.03) 46px 48px);
+    background-size: 240px 100%;
+    animation: heroDrift 9s linear infinite;
+  }
+  @keyframes heroDrift { from { background-position: 0 0; } to { background-position: -240px 0; } }
+
+  .hero .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--teal);
+    font-size: .75rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    animation: fadeDown .5s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+    margin: .18em 0 .15em;
+    color: #fff;
+    animation: fadeDown .65s ease both .05s;
+  }
+  .hero h1 .accent {
+    background: linear-gradient(90deg, var(--amber), #ffd27d, var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 18px rgba(245,166,35,0.25));
+  }
+  .hero p.sub {
+    color: var(--muted);
+    max-width: 680px;
+    margin: 0 auto 28px;
+    font-size: .98rem;
+    animation: fadeDown .75s ease both .1s;
+  }
+  @keyframes fadeDown { from {opacity:0; transform:translateY(-10px);} to {opacity:1; transform:translateY(0);} }
+
+  .dashboard-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .metric-card {
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .metric-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--glass-highlight);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.5), 0 0 20px rgba(45,212,191,0.08);
+  }
+  .metric-icon {
+    font-size: 1.45rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: iconFloat 3.4s ease-in-out infinite;
+  }
+  .metric-card:nth-child(2) .metric-icon { animation-delay: .3s; }
+  .metric-card:nth-child(3) .metric-icon { animation-delay: .6s; }
+  .metric-card:nth-child(4) .metric-icon { animation-delay: .9s; }
+  .metric-card:nth-child(5) .metric-icon { animation-delay: 1.2s; }
+  @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+  .metric-info { display: flex; flex-direction: column; text-align: left; }
+  .metric-title { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-family: 'JetBrains Mono', monospace; }
+  .metric-val { font-size: 1.18rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace; }
+
+  /* SPEEDOMETER + ESCAPE UBER PROGRESS */
+  .gauges-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .gauge-card {
+    padding: 16px 24px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .gauge { position: relative; width: 185px; height: 106px; }
+  .gauge svg { width: 100%; height: 100%; overflow: visible; }
+  .gauge-pct {
+    position: absolute; left: 0; right: 0; bottom: 0; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 700; color: var(--amber); line-height: 1;
+  }
+  .gauge-pct small {
+    display: block; font-family: 'Inter', sans-serif; font-weight: 600; font-size: .64rem;
+    color: var(--muted); letter-spacing: .09em; text-transform: uppercase; margin-top: 4px;
+  }
+  .odometer-bump { display: inline-block; animation: bumpScale .35s ease; }
+  @keyframes bumpScale { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+  .escape-box {
+    max-width: 340px;
+    text-align: left;
+  }
+  .escape-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .73rem;
+    text-transform: uppercase;
+    color: var(--teal);
+    letter-spacing: .08em;
+  }
+  .escape-bar-bg {
+    height: 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .escape-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--amber), var(--teal));
+    border-radius: 999px;
+    transition: width .5s ease;
+  }
+  .escape-caption { font-size: .8rem; color: var(--muted); }
+
+  /* TOOLBAR & NAVIGATION TABS */
+  .toolbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .tool-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--lane);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .73rem;
+    padding: 9px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .22s ease;
+  }
+  .tool-btn:hover { border-color: var(--amber); color: #fff; transform: translateY(-2px); background: rgba(245,166,35,0.1); }
+
+  .nav-tabs {
+    max-width: 1020px;
+    margin: 26px auto 8px;
+    padding: 0 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .nav-tab {
+    background: var(--glass-1);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+    font-family: 'Oswald', sans-serif;
+    font-size: .98rem;
+    letter-spacing: .03em;
+    padding: 10px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .25s ease;
+  }
+  .nav-tab:hover { color: #fff; border-color: rgba(255,255,255,0.22); }
+  .nav-tab.active {
+    color: #090b10;
+    background: linear-gradient(135deg, var(--amber), #ffd074);
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 6px 22px rgba(245,166,35,0.32);
+  }
+
+  .filter-strip {
+    max-width: 880px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .filter-pill {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .7rem;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-pill:hover, .filter-pill.active {
+    color: #fff;
+    border-color: var(--teal);
+    background: rgba(45,212,191,0.14);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeDown .35s ease; }
+
+  /* ROUTE & PHASES */
+  .route { max-width: 880px; margin: 0 auto; padding: 36px 16px 80px; position: relative; }
+  .route-line { position: absolute; left: 34px; top: 18px; bottom: 60px; width: 26px; pointer-events: none; }
+  .route-line svg { width: 100%; height: 100%; }
+  #flow-dash { animation: dashFlow 0.9s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -18; } }
+  #flow-arrow { animation: arrowPulse 1.4s ease-in-out infinite; }
+  @keyframes arrowPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+  .route-car {
+    position: absolute; left: 34px; top: 24px; font-size: 1.55rem; line-height: 1;
+    transform: translate(-50%,-50%) rotate(90deg);
+    transition: top .65s cubic-bezier(.4,0,.2,1);
+    filter: drop-shadow(0 0 10px rgba(245,166,35,.85));
+    z-index: 3;
+    animation: carIdle 1.6s ease-in-out infinite;
+  }
+  @keyframes carIdle {
+    0%, 100% { transform: translate(-50%,-50%) rotate(90deg) translateX(0); }
+    50% { transform: translate(-50%,-50%) rotate(90deg) translateX(2px); }
+  }
+
+  .block-banner {
+    margin: 28px 0 18px 64px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(245,166,35,0.14), rgba(45,212,191,0.06));
+    border-left: 4px solid var(--amber);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    color: #ffe0a3;
+    text-transform: uppercase;
+  }
+
+  .phase {
+    margin-left: 64px;
+    margin-bottom: 22px;
+    position: relative;
+    border-radius: 16px;
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+  }
+  .phase.hidden-by-tdah { display: none !important; }
+  .phase:hover { border-color: rgba(255,255,255,0.18); }
+  .phase.is-open {
+    border-color: rgba(245,166,35,0.38);
+    box-shadow: 0 16px 42px rgba(0,0,0,0.5), 0 0 28px rgba(245,166,35,0.07);
+  }
+  .phase::before {
+    content: "";
+    position: absolute;
+    left: -38px;
+    top: 30px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg-deep);
+    border: 3px solid #6e5326;
+    z-index: 2;
+    transition: all .3s;
+  }
+  .phase.is-open::before { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 6px rgba(245,166,35,0.18); }
+  .phase.is-completed::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 6px rgba(45,212,191,0.2); }
+
+  .sign {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    user-select: none;
+  }
+  .exitnum {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: #090b10;
+    background: linear-gradient(135deg, var(--amber), #ffc65c);
+    border-radius: 11px;
+    min-width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all .3s ease;
+    box-shadow: 0 4px 14px rgba(245,166,35,0.28);
+  }
+  .phase.is-completed .exitnum { background: linear-gradient(135deg, var(--teal), #6ee7b7); color: #06221e; box-shadow: 0 4px 14px rgba(45,212,191,0.3); }
+  .sign:hover .exitnum { transform: scale(1.07) rotate(-3deg); }
+
+  .sign-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .7rem; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .phase-name { font-family: 'Oswald', sans-serif; font-size: 1.25rem; color: #fff; line-height: 1.2; }
+
+  .phase-prog-wrap { height: 5px; background: rgba(255,255,255,0.06); border-radius: 99px; margin-top: 6px; overflow: hidden; width: 100%; max-width: 230px; }
+  .phase-prog-fill {
+    height: 100%; width: 0%; transition: width .5s ease;
+    background: linear-gradient(90deg, var(--teal) 0%, #99f6e4 50%, var(--amber) 100%);
+    background-size: 200% 100%;
+    animation: shimmerMove 2.8s linear infinite;
+  }
+  @keyframes shimmerMove { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .phase-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .grade-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+  }
+  .grade-pill.passed { color: var(--emerald); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.1); }
+  .grade-pill.needs-work { color: var(--danger); border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
+
+  .mini-progress { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--teal); font-weight: 600; }
+  .chevron { color: var(--muted); transition: transform .3s ease; font-size: 1.2rem; }
+  .phase.is-open .chevron { transform: rotate(180deg); color: var(--amber); }
+
+  .phase-body-wrap { max-height: 0; overflow: hidden; transition: max-height .42s cubic-bezier(.4,0,.2,1); }
+  .phase-body { padding: 6px 22px 24px; border-top: 1px solid rgba(255,255,255,0.06); color: #dbd8ce; font-size: .95rem; }
+
+  /* CALLOUTS INSIDE PHASES */
+  .callout-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .prereq, .chisme-box, .milestone, .golden-rule {
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: .88rem;
+  }
+  .prereq { background: rgba(248,113,113,0.08); border-left: 3px solid var(--danger); }
+  .prereq strong { color: var(--danger); }
+  .chisme-box { background: rgba(167,139,250,0.09); border-left: 3px solid var(--violet); }
+  .chisme-box strong { color: #c4b5fd; }
+  .milestone { background: rgba(245,166,35,0.11); border-left: 4px solid var(--amber); margin: 14px 0; color: #fff; }
+  .milestone strong { color: var(--amber); }
+  .golden-rule { background: rgba(45,212,191,0.10); border-left: 4px solid var(--teal); margin: 14px 0; color: #fff; }
+  .golden-rule strong { color: var(--teal); }
+
+  /* TASK ITEMS & BADGES */
+  .phase-body ul { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-direction: column; gap: 8px; }
+  .task-item {
+    display: flex;
+    gap: 13px;
+    padding: 13px 15px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all .22s ease;
+    align-items: flex-start;
+  }
+  .task-item.filtered-out { display: none !important; }
+  .task-item:hover {
+    background: rgba(255,255,255,0.055);
+    border-color: rgba(255,255,255,0.14);
+    transform: translateX(4px);
+  }
+  .task-item.done { background: rgba(45,212,191,0.05); border-color: rgba(45,212,191,0.2); }
+  .task-item.just-done { animation: doneSweep .6s ease; }
+  @keyframes doneSweep { 0% { background: rgba(45,212,191,0.30); } 100% { background: rgba(45,212,191,0.05); } }
+
+  .task-checkbox {
+    appearance: none; -webkit-appearance: none;
+    width: 21px; height: 21px;
+    border: 2px solid #525b6e;
+    border-radius: 6px;
+    margin: 2px 0 0;
+    cursor: pointer;
+    position: relative;
+    transition: all .25s;
+    flex-shrink: 0;
+  }
+  .task-item:hover .task-checkbox { border-color: var(--amber); }
+  .task-checkbox:checked { background: var(--teal); border-color: var(--teal); animation: popIn .28s ease; }
+  .task-checkbox:checked::after {
+    content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid #090b10; border-width: 0 2.2px 2.2px 0; transform: rotate(45deg);
+  }
+  @keyframes popIn { 0% {transform: scale(.8);} 50% {transform: scale(1.15);} 100% {transform: scale(1);} }
+
+  .task-content { flex: 1; line-height: 1.5; font-size: .92rem; }
+  .task-item.done .task-content { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(45,212,191,0.5); }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .64rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-right: 8px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .tag-theory { background: rgba(148,160,184,0.16); color: #cbd5e1; }
+  .tag-game { background: rgba(167,139,250,0.18); color: #d8b4fe; border: 1px solid rgba(167,139,250,0.35); }
+  .tag-bronce { background: rgba(52,211,153,0.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35); }
+  .tag-plata { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .tag-oro { background: rgba(245,166,35,0.16); color: #fcd34d; border: 1px solid rgba(245,166,35,0.4); }
+  .tag-boss { background: rgba(248,113,113,0.18); color: #fca5a5; border: 1px solid rgba(248,113,113,0.42); }
+  .tag-speedrun { background: linear-gradient(90deg, rgba(56,189,248,0.22), rgba(245,166,35,0.22)); color: #fde68a; border: 1px solid rgba(56,189,248,0.5); }
+  .tag-project { background: linear-gradient(90deg, rgba(245,166,35,0.25), rgba(45,212,191,0.2)); color: #fff; border: 1px solid rgba(245,166,35,0.5); }
+  .tag-cert { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+
+  .xp-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem;
+    color: var(--amber);
+    margin-left: 6px;
+    opacity: .9;
+  }
+
+  /* PHASE GRADE FOOTER */
+  .grade-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .grade-box label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--muted);
+  }
+  .grade-input-wrap { display: flex; align-items: center; gap: 8px; }
+  .grade-input {
+    width: 72px;
+    background: rgba(9,11,16,0.8);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--amber);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: .9rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .grade-input:focus { outline: none; border-color: var(--teal); }
+
+  /* SECONDARY PANELS (PROJECTS, ARSENAL, CERTS, UNIMINUTO) */
+  .panel-wrap { max-width: 980px; margin: 28px auto 80px; padding: 0 16px; }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .info-card {
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .info-card:hover { transform: translateY(-4px); border-color: rgba(245,166,35,0.4); }
+  .info-card h3 { font-size: 1.22rem; color: #fff; }
+  .info-card p { margin: 0; font-size: .9rem; color: #d5d2c8; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .mini-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .66rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.2);
+  }
+
+  .price-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(45,212,191,0.09);
+    border: 1px solid rgba(45,212,191,0.28);
+    color: #a7f3d0;
+  }
+
+  .sem-badge-red { border-left: 4px solid var(--danger); }
+  .sem-badge-yellow { border-left: 4px solid var(--amber); }
+  .sem-badge-green { border-left: 4px solid var(--emerald); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: rgba(20, 24, 34, 0.94); backdrop-filter: blur(16px);
+    border: 1px solid var(--teal); color: #fff; padding: 12px 22px;
+    border-radius: 12px; font-family: 'JetBrains Mono', monospace; font-size: .82rem; z-index: 90;
+    opacity: 0; pointer-events: none; transition: all .3s ease; box-shadow: 0 12px 32px rgba(0,0,0,.6);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--danger); }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .82rem;
+    padding: 28px 16px 60px;
+    font-family: 'JetBrains Mono', monospace;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  @media (max-width: 640px) {
+    .phase, .block-banner { margin-left: 42px; }
+    .phase::before { left: -28px; width: 13px; height: 13px; top: 32px; }
+    .route-line, .route-car { left: 22px; }
+    .cockpit-inner { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STICKY ADHD COCKPIT -->
+<div class="cockpit-bar">
+  <div class="cockpit-inner">
+    <div class="rank-pill">
+      <span id="rank-label">🛞 Novato al Volante (Rango D)</span>
+      <span class="rank-xp" id="xp-Counter">0 XP</span>
+    </div>
+
+    <div class="sprint-widget">
+      <span class="timer-display" id="timer-display">25:00</span>
+      <button class="chip-btn" type="button" data-mins="5" title="Speedrun Ronda 1: 5 minutos">⏱️ 5m</button>
+      <button class="chip-btn" type="button" data-mins="3" title="Speedrun Ronda 2: 3 minutos">⏱️ 3m</button>
+      <button class="chip-btn" type="button" data-mins="1" title="Speedrun Ronda Final: 1 minuto (Instinto Pro)">⚡ 1m</button>
+      <button class="chip-btn" type="button" data-mins="15" title="Romper la pereza rápido: 15 min al grano">15m</button>
+      <button class="chip-btn" type="button" data-mins="25" title="Sprint intenso de 25 min">25m</button>
+      <button class="chip-btn" type="button" data-mins="45" title="Laboratorio profundo">45m</button>
+      <button class="chip-btn" type="button" id="btn-timer-toggle">▶ Iniciar</button>
+      <button class="chip-btn" type="button" id="btn-timer-reset">↺</button>
+      <button class="chip-btn" type="button" id="btn-tdah-focus" title="Oculta el ruido y muestra solo tu fase actual">🎯 Modo Enfoque Láser</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="kicker">De Conductor en Medellín a Data Analyst &rarr; Data &amp; AI Engineer Top 1%</div>
+  <h1>El Centro de Mando de <span class="accent">Alejandro Polo</span></h1>
+  <p class="sub">Ruta re-diseñada con ingeniería moderna (2026), aprendizaje dinámico anti-aburrimiento, retos calificables por medallas, proyectos únicos y estrategia exacta para salir de Uber al mes 5.</p>
+
+  <div class="dashboard-top">
+    <div class="metrics-grid">
+      <div class="metric-card glass">
+        <div class="metric-icon">🧩</div>
+        <div class="metric-info"><span class="metric-title">Retos (B/P/O/Jefe)</span><span class="metric-val" id="val-exercise">0/0</span></div>
+      </div>
+      <div class="metric-card glass">
+        <div class="metric-icon">🏆</div>
+        <div class="metric-info"><span class="metric-title">Proyectos Élite</span><span class="metric-val" id="val-project">0/0</span></div>
+      </div>
+      <div class="metric-card glass">
+        <div class="metric-icon">🎮</div>
+        <div class="metric-info"><span class="metric-title">Juegos Superados</span><span class="metric-val" id="val-game">0/0</span></div>
+      </div>
+      <div class="metric-card glass">
+        <div class="metric-icon">🏅</div>
+        <div class="metric-info"><span class="metric-title">Certificaciones</span><span class="metric-val" id="val-cert">0/0</span></div>
+      </div>
+      <div class="metric-card glass">
+        <div class="metric-icon">🎯</div>
+        <div class="metric-info"><span class="metric-title">Promedio Mentor</span><span class="metric-val" id="val-gpa">— / 10</span></div>
+      </div>
+    </div>
+
+    <div class="gauges-row">
+      <div class="gauge-card glass">
+        <div class="gauge">
+          <svg viewBox="0 0 200 110">
+            <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="15" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="15" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#f5a623"/>
+              </linearGradient>
+            </defs>
+            <line id="gauge-needle" x1="100" y1="100" x2="100" y2="25" stroke="#f1efe7" stroke-width="3" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+            <circle cx="100" cy="100" r="7.5" fill="#f1efe7"/>
+          </svg>
+          <div class="gauge-pct"><span id="odometer">0%</span><small id="progress-detail">0 / 0 pasos</small></div>
+        </div>
+
+        <div class="escape-box">
+          <div class="escape-title">🚦 Meta 1: Velocidad de Escape de Uber (Fases 0–4)</div>
+          <div class="escape-bar-bg"><div class="escape-bar-fill" id="escape-bar"></div></div>
+          <div class="escape-caption" id="escape-caption">0% completado para salir al mercado como Data Analyst (Excel + SQL Élite + Power BI + Estadística).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn" id="btn-export" type="button">💾 Exportar progreso (.json)</button>
+      <button class="tool-btn" id="btn-import" type="button">📂 Importar progreso</button>
+      <button class="tool-btn" id="btn-expand-all" type="button">↕ Expandir / Colapsar fases</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none">
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- NAVIGATION TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" data-tab="tab-autopista" type="button">🛣️ Autopista Principal (Fases 0–10)</button>
+  <button class="nav-tab" data-tab="tab-proyectos" type="button">🏆 Los 12 Proyectos No-Genéricos</button>
+  <button class="nav-tab" data-tab="tab-arsenal" type="button">🎮 Juegos, Libros y Plataformas</button>
+  <button class="nav-tab" data-tab="tab-certs" type="button">🏅 Certificaciones y Precios COP</button>
+  <button class="nav-tab" data-tab="tab-uniminuto" type="button">🎓 Estrategia UNIMINUTO (Sem I–X)</button>
+</div>
+
+<!-- ========================================================= -->
+<!-- TAB 1: AUTOPISTA PRINCIPAL                                -->
+<!-- ========================================================= -->
+<div class="tab-panel active" id="tab-autopista">
+
+  <div class="filter-strip">
+    <button class="filter-pill active" data-filter="all" type="button">Todos los ítems</button>
+    <button class="filter-pill" data-filter="pending" type="button">⏳ Solo Pendientes</button>
+    <button class="filter-pill" data-filter="game" type="button">🎮 Juegos</button>
+    <button class="filter-pill" data-filter="bronce" type="button">🟢 Bronce</button>
+    <button class="filter-pill" data-filter="plata" type="button">🔵 Plata</button>
+    <button class="filter-pill" data-filter="oro" type="button">🟠 Oro</button>
+    <button class="filter-pill" data-filter="boss" type="button">🔴 Examen + Exposición</button>
+    <button class="filter-pill" data-filter="speedrun" type="button">⚡ Speedrun 5-3-1</button>
+    <button class="filter-pill" data-filter="project" type="button">🏆 Proyectos</button>
+    <button class="filter-pill" data-filter="cert" type="button">🏅 Certificaciones (12)</button>
+  </div>
+
+  <div class="route">
+    <div class="route-line" aria-hidden="true">
+      <svg preserveAspectRatio="none" viewBox="0 0 26 100">
+        <defs>
+          <pattern id="arrowline" width="26" height="34" patternUnits="userSpaceOnUse">
+            <line id="flow-dash" x1="13" y1="0" x2="13" y2="34" stroke="#f5a623" stroke-width="2" stroke-dasharray="3 6" opacity="0.48"/>
+            <path id="flow-arrow" d="M6 22 L13 30 L20 22" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="26" height="100%" fill="url(#arrowline)"/>
+      </svg>
+    </div>
+    <div class="route-car" id="route-car">🚗</div>
+
+    <div class="block-banner">🚀 BLOQUE 1 (~315 HORAS REALES · RITMO 1–2 H/DÍA): OPERACIÓN ANALISTA DE ÉLITE (UBER + INDRIVE → TECH)</div>
+
+    <!-- REGLAS DE ORO Y CIMIENTOS OCULTOS -->
+    <div class="phase glass is-open" data-phase="reglas" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">⚡</span>
+        <span class="sign-text">
+          <span class="eyebrow">ANTES DE ENCENDER MOTORES</span>
+          <span class="phase-name">Reglas de Ruta y Los Cimientos Ocultos (Tu Ventaja de Ing. de Sistemas)</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="golden-rule">
+            <strong>🧠 EL TEST DE LA HOJA EN BLANCO (Cero Memorización):</strong> No avanzas de fase si no puedes explicarle el concepto al mentor usando solo papel, cuadritos y tus propias palabras (con los ojos cerrados), sin esconderte detrás de jerga robótica.
+          </div>
+          <p><strong>🧱 LOS 5 CIMIENTOS OCULTOS (Lo que reforzamos con UNIMINUTO y desde 0 antes de cada herramienta):</strong></p>
+          <ul>
+            <li data-kind="theory"><strong>Antes de SQL:</strong> Dominar el Modelado Relacional (Entidades, Llaves, Cardinalidad 1:N / N:M) y la Normalización paso a paso (1NF a 3NF).</li>
+            <li data-kind="theory"><strong>Antes de Power BI:</strong> Dominar el Modelado Dimensional de Kimball (Esquema Estrella, Granularidad, Hechos vs Dimensiones).</li>
+            <li data-kind="theory"><strong>Antes de Python:</strong> Dominar la Lógica de Programación desde cero (algoritmos, tablas de verdad, pseudocódigo y pruebas de escritorio en papel).</li>
+            <li data-kind="theory"><strong>Antes de Cloud y Docker:</strong> Entender Comandos de Terminal (Linux/Bash) y Redes Básicas (IPs, puertos, DNS, HTTP/SSH, subredes y firewalls).</li>
+            <li data-kind="theory"><strong>Antes de IA:</strong> Dominar Estadística, Probabilidad y la intuición geométrica de Vectores/Álgebra Lineal.</li>
+          </ul>
+          <hr style="border:none;border-top:1px dashed rgba(255,255,255,0.12);margin:18px 0;">
+          <p><strong>🎯 ESTRATEGIA MAESTRA DE POSICIONAMIENTO:</strong></p>
+          <ul>
+            <li data-kind="theory"><strong>Estrategia Laboral:</strong> Salida rápida como <strong>Data Analyst</strong> (después de Fase 4) para entrar al mercado y dejar Uber mientras completas Ingeniería de Datos.</li>
+            <li data-kind="theory"><strong>Nicho Diferenciador:</strong> Datos de logística, movilidad, flotas de transporte y operaciones reales + diversificación en E-Commerce/Fintech.</li>
+            <li data-kind="theory"><strong>Inglés Técnico desde HOY:</strong> Cambiar el idioma de Windows, celular, VS Code y DBeaver a inglés y apagar el autocompletado de IA al practicar.</li>
+            <li data-kind="theory">Reclamar <strong>GitHub Student Developer Pack</strong> y descuento académico en <strong>Microsoft Learn</strong> con tu correo <code>@uniminuto.edu.co</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 0 -->
+    <div class="phase glass" data-phase="f0" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">0</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 0 &middot; ~25 HORAS REALES &middot; VACACIONES A TOPE</span>
+          <span class="phase-name">El Garaje: Cimientos en Papel, Terminal, Git y Entorno Pro</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f0">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> Cero absoluto. Empezamos desde la raíz.</div>
+            <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> Antes de meterle motor turbo a un carro, entiendes cómo conectan caja, chasis y frenos. Aquí entiendes cómo se guardan los datos en cajitas (Tablas, Llaves y Granularidad) antes de escribir código.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">Verificar tu Kit Base activo (PostgreSQL 18, Python 3.13, Git, VS Code, DBeaver, Excel y Power BI Desktop) e instalar <code>DuckDB</code> + <code>uv</code> siguiendo <code>GUIA-INSTALACION-DESDE-CERO.md</code>.</li>
+            <li data-kind="theory">Dominar Terminal básica (<code>cd</code>, <code>ls</code>, <code>mkdir</code>, rutas relativas/absolutas y secretos en <code>.env</code> + <code>.gitignore</code>).</li>
+            <li data-kind="game">Juego: Completar los niveles principales de <a href="https://learngitbranching.js.org/?locale=es_ES" target="_blank">Learn Git Branching</a> para visualizar commits, ramas y merges.</li>
+            <li data-kind="theory">Cimientos en Papel: Qué es <code>NULL</code> (≠ 0 ≠ vacío), Granularidad (<em>Grain</em>), Llave Primaria (PK) vs Foránea (FK), Normalización (1FN–3FN) vs Esquema Estrella (Hechos y Dimensiones).</li>
+            <li data-kind="bronce">Bronce: Resolver <code>Mision-01-Hoja-En-Blanco.md</code> (detectar errores de sábana única en flota de carros y partirla en tablas limpias).</li>
+            <li data-kind="plata">Plata: Crear repo local con Git, hacer 3 commits semánticos (<code>feat:</code>, <code>docs:</code>), crear rama <code>feature/modelo</code>, fusionarla y subirla a GitHub con <code>.gitignore</code> blindado.</li>
+            <li data-kind="oro">Oro: Diseñar desde cero el diagrama Entidad-Relación (3NF) de la operación completa de Uber Medellín (conductores, vehículos, mantenimientos, viajes, pagos) y su versión Esquema Estrella.</li>
+            <li data-kind="project">Proyecto Élite P01: <strong>Arquitectura de Datos de una Super-App Multi-Servicio (OLTP 3NF → Data Warehouse Kimball)</strong> con DDL real y generador de datos.</li>
+            <li data-kind="boss">Jefe + Exposición Fase 0: Defensa oral en vivo de tu modelo relacional/estrella (Hoja en Blanco) + flujo Git sin apuntes. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun (5m → 3m → 1m): Crear repo, rama, commit semántico, merge y resolución de conflicto a puro teclado en 5 min, luego 3 min, luego 1 min.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 0 (requiere ≥ 8.5):</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f0"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 1 -->
+    <div class="phase glass" data-phase="f1" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">1</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 1 &middot; ~45 HORAS REALES &middot; DE CERO A AVANZADO REAL</span>
+          <span class="phase-name">Excel Avanzado de Élite, Power Pivot y Power Query ETL</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f1">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> Fase 0 aprobada (entender qué es una tabla limpia y una llave).</div>
+            <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> El 80% de empresas en Colombia aún mueven millones en Excel rotos con <code>BUSCARV</code>. Con <code>XLOOKUP</code>, <code>LET</code> y Power Query automatizas en 10 segundos lo que a un analista promedio le toma todo el lunes.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">De cero a atajos sin mouse, referencias mixtas (<code>$A1</code>), Tablas estructuradas (<code>Ctrl+T</code>), <code>IFS</code>, <code>SUMIFS</code>, <code>XLOOKUP</code> bidimensional e <code>INDEX + XMATCH</code>.</li>
+            <li data-kind="theory">Excel Funcional Avanzado: <code>FILTER</code>, <code>UNIQUE</code>, <code>SORT</code>, <code>SEQUENCE</code>, <code>LET</code> y creación de funciones propias con <code>LAMBDA</code> / <code>BYROW</code> + Análisis de Sensibilidad Financiera (<em>Goal Seek</em> / Tablas de Datos).</li>
+            <li data-kind="theory">Power Query Avanzado (código <code>M</code>, parámetros, <strong>Unpivot</strong>, <strong>Merge/Append</strong>) + <strong>Power Pivot</strong> (Modelo de Datos en Excel para romper el límite del millón de filas).</li>
+            <li data-kind="bronce">Bronce: Limpiar una tabla de ventas sucia y cruzar precios y márgenes con <code>XLOOKUP</code> + manejo de no encontrados sin errores <code>#N/A</code>.</li>
+            <li data-kind="plata">Plata: Despivotar en Power Query un reporte contable horrible de 12 columnas de meses y consolidar 6 archivos CSV automáticamente al soltar uno nuevo en la carpeta.</li>
+            <li data-kind="oro">Oro: Construir calculadora dinámica con <code>LET</code> + Tablas Dinámicas + Segmentadores que responda margen de contribución por zona y horario.</li>
+            <li data-kind="project">Proyecto Insignia 1 (Parte A — P02): <strong>Arbitraje Real Uber vs InDrive + Tu Propia App</strong> — descarga tus datos oficiales de <code>privacy.uber.com</code>, crúzalos con pujas de InDrive y gastos reales con <code>LAMBDA</code>, <code>LET</code>, Power Query <code>M</code> y Power Pivot.</li>
+            <li data-kind="cert">Certificación Opcional (Solo si hay voucher gratis UNIMINUTO): <strong>Microsoft Excel Expert (MO-211)</strong>.</li>
+            <li data-kind="boss">Jefe + Exposición Fase 1: Examen práctico + exposición financiera de tu modelo ante el Mentor. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun FMWC (5m → 3m → 1m): Caso estilo Mundial de Excel (<code>XLOOKUP</code> + <code>LET</code> + <code>FILTER</code>) <strong>100% SIN MOUSE</strong> bajando tiempo de 5m a 3m y a 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 1:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f1"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 2: SQL MOVIDO ANTES DE POWER BI -->
+    <div class="phase glass" data-phase="f2" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">2</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 2 &middot; ~95 HORAS REALES &middot; EL CORAZÓN DE TODO</span>
+          <span class="phase-name">SQL de Élite en PostgreSQL &amp; DuckDB (Filtro #1 de Contratación)</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f2">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> Fase 0 (PK/FK) + Fase 1 (haber visto un Merge visual en Power Query).</div>
+            <div class="chisme-box"><strong>🗣️ Mejora Clave del Roadmap:</strong> Pusimos SQL <strong>ANTES</strong> de Power BI. Quien toca Power BI sin dominar SQL memoriza fórmulas a ciegas; quien domina SQL primero entra a Power BI como un dios y pasa el 90% de pruebas técnicas.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">🧱 <strong>Cimiento Pre-SQL (Ing. Sistemas):</strong> Modelado Relacional profundo, relaciones <code>1:1</code>, <code>1:N</code>, tablas puente <code>N:M</code> y Normalización completa (<code>1NF → 2NF → 3NF</code>) antes de tirar el primer <code>SELECT</code>.</li>
+            <li data-kind="game">Juegos de Cero Aburrimiento: Resolver el crimen en <a href="https://mystery.knightlab.com/" target="_blank">SQL Murder Mystery</a>, avanzar en <a href="https://www.sqlnoir.com/" target="_blank">SQL Noir</a> y escapar de <a href="https://sql-island.informatik.uni-kl.de/" target="_blank">SQL Island</a>.</li>
+            <li data-kind="theory">🧠 <strong>Pensamiento de Negocio (Product Thinking):</strong> Cómo traducir preguntas vagas de un jefe a <strong>Árboles de Métricas (KPI Trees)</strong>, North Star Metric, embudos y cohortes antes de escribir SQL.</li>
+            <li data-kind="theory">El Orden Lógico Real de SQL (<code>FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</code>) y la trampa mortal de <code>NULL</code> (<code>COALESCE</code>, <code>NULLIF</code>, <code>IS NULL</code>).</li>
+            <li data-kind="theory">Dominio quirúrgico de <code>JOINs</code> (<code>INNER</code>, <code>LEFT</code>, Anti-Join, <code>FULL</code>, <code>SELF</code>) y cómo detectar y evitar el <strong>Fan-out</strong> (duplicar dinero al cruzar tablas con llaves repetidas).</li>
+            <li data-kind="theory">CTEs limpias (<code>WITH</code>), <code>CASE WHEN</code> y <strong>Window Functions</strong> completas: <code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, <code>LAG</code>, <code>LEAD</code> y acumulados/promedios móviles con <code>SUM/AVG OVER</code>.</li>
+            <li data-kind="theory">Rendimiento Senior: Índices B-Tree, SARGability y lectura de planes de ejecución con <code>EXPLAIN ANALYZE</code> en PostgreSQL + consultas ultrarrápidas sobre Parquet con <strong>DuckDB</strong>.</li>
+            <li data-kind="bronce">Bronce: 15 ejercicios base en <a href="https://pgexercises.com/" target="_blank">PGExercises</a> + filtro con agregaciones y <code>HAVING</code> sin caer en trampas de <code>NULL</code>.</li>
+            <li data-kind="plata">Plata: Usar <code>LAG()</code> para calcular los minutos muertos y kilómetros en vacío entre el fin de un viaje de Uber y el inicio del siguiente por conductor.</li>
+            <li data-kind="oro">Oro: Resolver 10 problemas reales de empresas (Uber/Amazon/Spotify) en <a href="https://datalemur.com/" target="_blank">DataLemur</a> + caso de Cohortes de Retención y Top 3 por categoría con empates.</li>
+            <li data-kind="project">Proyecto Élite P03: <strong>Auditoría Forense SQL Anticorrupción en Contratación Pública (SECOP II Colombia)</strong> — detección de fraccionamiento de contratos con <code>LAG/LEAD</code>, Ley de Benford y <code>EXPLAIN ANALYZE</code>.</li>
+            <li data-kind="cert">Certificación Gratuita Cronometrada: <strong>HackerRank SQL (Basic, Intermediate &amp; Advanced)</strong> — $0 USD, prueba real contra-reloj.</li>
+            <li data-kind="boss">Jefe + Exposición Fase 2: Simulacro real de entrevista técnica SQL en vivo + defensa de plan de ejecución <code>EXPLAIN ANALYZE</code>. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun SQL (5m → 3m → 1m):Escribir CTE + Window Function (<code>ROW_NUMBER</code> / <code>LAG</code>) con manejo de <code>NULLs</code> desde cero en 5m, 3m y diagnóstico de bug en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 2:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f2"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 3: POWER BI -->
+    <div class="phase glass" data-phase="f3" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">3</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 3 &middot; ~85 HORAS REALES &middot; ¡AQUÍ ARRANCAN TUS POSTULACIONES!</span>
+          <span class="phase-name">Power BI, DAX sin Memorización y Storytelling Ejecutivo (Ruta PL-300)</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f3">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> SQL sólido (Fase 2) y Esquema Estrella (Fase 0).</div>
+            <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> Un mal dashboard parece árbol de Navidad y nadie lo entiende; un buen dashboard le dice al gerente en 8 segundos dónde se está perdiendo la plata y qué botón apretar.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">🧱 <strong>Cimiento Pre-Power BI (Ing. Sistemas):</strong> Modelado Dimensional de Kimball desde cero — OLTP vs OLAP, definición exacta del <em>Grain</em>, Tablas de Hechos vs Dimensiones y por qué el Esquema Estrella aplasta a la sábana plana.</li>
+            <li data-kind="theory">Conectar Power BI directo a PostgreSQL, <strong>Query Folding</strong> (plegado de consultas) y construcción de Esquema Estrella puro con Tabla Calendario (<code>dim_date</code>).</li>
+            <li data-kind="theory">El Secreto de DAX: <strong>Contexto de Fila vs Contexto de Filtro</strong>, transición de contexto con <code>CALCULATE</code>, iteradores (<code>SUMX</code>, <code>RANKX</code>), <code>ALL</code>/<code>REMOVEFILTERS</code>, <code>USERELATIONSHIP</code> y variables <code>VAR/RETURN</code>.</li>
+            <li data-kind="theory">Data Storytelling (libro <em>Storytelling with Data</em>), Drillthrough, Tooltips ejecutivos y seguridad por rol <strong>Row-Level Security (RLS)</strong>.</li>
+            <li data-kind="bronce">Bronce: Armar modelo estrella con 3 dimensiones y medidas base (Ventas, Margen %, Clientes Únicos) cero columnas calculadas innecesarias.</li>
+            <li data-kind="plata">Plata: Time Intelligence completo (YoY %, YTD, promedio móvil 7 días) + doble fecha activa/inactiva (fecha pedido vs fecha entrega).</li>
+            <li data-kind="oro">Oro: Implementar RLS dinámico para que cada coordinador de zona vea únicamente su flota + auditoría de rendimiento DAX.</li>
+            <li data-kind="project">Proyecto Élite P04: <strong>Torre de Control Ejecutiva BPO &amp; Logística de Última Milla</strong> (Star Schema + Query Folding + Pareto DAX + impacto financiero SLA + RLS dinámico).</li>
+            <li data-kind="cert">Certificación Oficial Rey Analista: <strong>Microsoft PL-300 (Power BI Data Analyst Associate)</strong> (~$55 USD con correo UNIMINUTO).</li>
+            <li data-kind="theory">💼 <strong>Ataque Temprano al Mercado + Inglés Hablado:</strong> CV ATS listo, publicar proyectos en LinkedIn, asistir a <em>PyData Medellín / Power BI Colombia</em>, 2 sesiones semanales de <strong>Speaking en Inglés</strong> y postular desde YA a vacantes Junior Analista/BI.</li>
+            <li data-kind="boss">Jefe + Exposición Ejecutiva Fase 3: Presentar y defender tu dashboard en 5 minutos ante un "Gerente Financiero" hostil + examen DAX. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun DAX (5m → 3m → 1m): Construir medidas con <code>CALCULATE</code>, transición de contexto y Time Intelligence en 5m, 3m y detectar error de filtro en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 3:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f3"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 4: ESTADISTICA + SALIDA LABORAL ANALISTA -->
+    <div class="phase glass" data-phase="f4" data-block="1">
+      <button class="sign" type="button">
+        <span class="exitnum">4</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 4 &middot; ~65 HORAS + 1 SEMANA DE CONSOLIDACIÓN / RESPIRO</span>
+          <span class="phase-name">Estadística sin Humo, A/B Testing y Campaña Laboral Data Analyst</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f4">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="milestone">
+            <strong>🚦 HITO DE ESCAPE LABORAL (SEMANA 20):</strong> Con Fases 0–4 aprobadas + Proyectos P1 a P4 + PL-300, activamos búsqueda intensiva de empleo como <strong>Data Analyst / BI Analyst</strong> para que dejes Uber y empieces a cobrar y ganar experiencia real en datos mientras estudias los Bloques 2 y 3.
+          </div>
+          <ul>
+            <li data-kind="theory">Descriptiva anti-mentiras: Media vs Mediana, IQR, Outliers, Percentiles (P50/P90/P99), Sesgo de Supervivencia y Paradoja de Simpson (lectura: <em>Naked Statistics</em>).</li>
+            <li data-kind="theory">Experimentación y A/B Testing real: Hipótesis, tamaño de muestra, <code>p-value</code> vs <strong>Impacto Financiero Práctico</strong>, Intervalos de Confianza y Errores Tipo I/II.</li>
+            <li data-kind="bronce">Bronce: Demostrar con datos reales por qué el "tiempo promedio de entrega" miente y cómo usar mediana + P95 cambia la decisión operativa.</li>
+            <li data-kind="plata">Plata: Detectar una Paradoja de Simpson real donde la conversión total sube pero cae en cada segmento individual.</li>
+            <li data-kind="oro">Oro: Evaluar un A/B test de tarifa dinámica con <code>p-value = 0.03</code> y defender ante gerencia por qué <strong>NO</strong> o <strong>SÍ</strong> lanzarlo según costo de error y tamaño de efecto.</li>
+            <li data-kind="project">Proyecto Élite P05: <strong>Laboratorio Fintech: Experimentación A/B, Elasticidad de Comisiones, Churn y Riesgo de Impago</strong> (Memorando estadístico-financiero para dirección).</li>
+            <li data-kind="cert">Certificación Oficial Nube Base: <strong>Microsoft DP-900 (Azure Data Fundamentals)</strong> (~$35 USD con descuento estudiantil / Virtual Training Day).</li>
+            <li data-kind="boss">Jefe + Exposición Fase 4: Simulacro completo de contratación Data Analyst (Defensa de A/B Test + Prueba SQL + Entrevista STAR). Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun Analítico (5m → 3m → 1m): Diagnosticar sesgos estadísticos, métricas trampa y dictaminar decisión de negocio en 5m, 3m y 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 4:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f4"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block-banner">⚙️ BLOQUE 2 (~360 HORAS REALES): INGENIERÍA DE DATOS MODERNA, LAKEHOUSE Y CLOUD</div>
+
+    <!-- FASE 5: PYTHON -->
+    <div class="phase glass" data-phase="f5" data-block="2">
+      <button class="sign" type="button">
+        <span class="exitnum">5</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 5 &middot; ~95 HORAS (PRIMERAS 25H = FAST-TRACK PANDAS PARA ENTREVISTAS ANALISTA)</span>
+          <span class="phase-name">Python Moderno para Ingeniería de Datos (Core, Pandas, Polars, APIs &amp; Testing)</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f5">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> SQL Élite (Fase 2). Ahora automatizarás y escalarás con código modular.</div>
+            <div class="chisme-box"><strong>🗣️ Diferenciador 2026:</strong> Los juniors solo saben hacer notebooks desordenados en Pandas. Tú escribirás paquetes limpios con <code>uv</code>, validación <code>Pydantic</code>, tests en <code>pytest</code> y motores ultrarrápidos como <strong>Polars y DuckDB</strong>.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">🧱 <strong>Cimiento Pre-Python (Ing. Sistemas):</strong> Lógica de programación pura en papel — cómo viven las variables en la RAM, álgebra booleana, condicionales, ciclos, pseudocódigo y pruebas de escritorio antes de escribir sintaxis Python.</li>
+            <li data-kind="theory">Python Core sólido: listas, diccionarios/sets (complejidad <code>O(1)</code> vs <code>O(n)</code>), generadores (<code>yield</code> para archivos gigantes sin reventar la RAM), <code>logging</code> y manejo limpio de excepciones.</li>
+            <li data-kind="game">Práctica interactiva: Superar retos de limpieza de texto en <a href="https://regexone.com/" target="_blank">RegexOne</a> y track de Python en <a href="https://exercism.org/tracks/python" target="_blank">Exercism</a>.</li>
+            <li data-kind="theory">Calidad de Software en Datos: Entornos con <code>uv</code>, Type Hints, contratos de entrada con <strong>Pydantic</strong> y pruebas unitarias con <strong>pytest</strong>.</li>
+            <li data-kind="theory">Transformación Tabular: <strong>Pandas</strong> vectorizado (cero loops lentos) + <strong>Polars &amp; DuckDB</strong> para procesar millones de filas en tu portátil.</li>
+            <li data-kind="theory">Ingesta de APIs REST: <code>httpx</code>/<code>requests</code>, paginación, autenticación, Rate Limits (<code>429</code>), reintentos exponenciales y carga idempotente a PostgreSQL.</li>
+            <li data-kind="bronce">Bronce: Función tipada con <code>pytest</code> que limpie y valide registros JSON corruptos de viajes usando <code>Pydantic</code>.</li>
+            <li data-kind="plata">Plata: Benchmark práctico comparando loop Python vs Pandas vs Polars/DuckDB sobre 2 millones de filas y explicar el porqué en memoria.</li>
+            <li data-kind="oro">Oro: Extractor resiliente en Python que consuma API paginada con reintentos automáticos, guarde en Parquet y cargue de forma idempotente en PostgreSQL.</li>
+            <li data-kind="project">Proyecto Élite P06: <strong>SDK Python Instalable de Ingesta Resiliente Multi-API (TRM BanRep + Clima + Tráfico)</strong> con <code>uv</code>, <code>Pydantic</code>, Dead-Letter Queue, <code>Polars</code>, <code>DuckDB</code> y <code>pytest</code> (&gt;85% cobertura).</li>
+            <li data-kind="boss">Jefe + Exposición Fase 5: Code Review estricto estilo Pull Request Senior + exposición de estructuras en memoria RAM. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun Python (5m → 3m → 1m): Transformación tabular limpia y validación de datos sin loops en 5m, 3m y refactor relámpago en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 5:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f5"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 6: DOCKER, DBT, AIRFLOW -->
+    <div class="phase glass" data-phase="f6" data-block="2">
+      <button class="sign" type="button">
+        <span class="exitnum">6</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 6 &middot; ~95 HORAS &middot; AQUÍ ENTRA WSL2 / LINUX ANTES DE DOCKER</span>
+          <span class="phase-name">Arquitectura Medallion, Linux, Docker, dbt Core y Airflow</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f6">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> SQL Élite (Fase 2) + Python modular (Fase 5).</div>
+            <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> "En mi computador sí corría" es la excusa prohibida del junior. Con Docker empacas la cocina entera; con Airflow pones el reloj suizo y con dbt transformas barro crudo (Bronze) en lingotes auditados (Gold).</div>
+          </div>
+          <ul>
+            <li data-kind="game">Juego Hacker Linux: Superar los primeros 10 niveles de terminal SSH en <a href="https://overthewire.org/wargames/bandit/" target="_blank">OverTheWire: Bandit</a>.</li>
+            <li data-kind="theory">Contenedores reales: <code>Dockerfile</code> ligeros, volúmenes, redes y levantar stack completo con <code>docker-compose</code>.</li>
+            <li data-kind="theory">Modelado Kimball Avanzado: Dimensiones Lentamente Cambiantes <strong>SCD Tipo 1 y Tipo 2</strong> (guardar historia con <code>valid_from</code> / <code>valid_to</code>), idempotencia y backfilling.</li>
+            <li data-kind="theory"><strong>dbt Core</strong> profesional: <code>sources → staging → intermediate → marts</code>, modelos incrementales, <code>snapshots</code> (SCD2), macros Jinja, tests de calidad y linaje documental.</li>
+            <li data-kind="theory">Orquestación con <strong>Apache Airflow</strong> (y fundamentos de Dagster): DAGs, dependencias, retries, SLAs y alertas automáticas.</li>
+            <li data-kind="bronce">Bronce: Empaquetar tu extractor Python de Fase 5 en un contenedor Docker reproducible con variables de entorno seguras.</li>
+            <li data-kind="plata">Plata: Construir proyecto dbt con capas Bronze/Silver/Gold, snapshot SCD Tipo 2 y 10 tests de integridad automatizados.</li>
+            <li data-kind="oro">Oro: Orquestar en Airflow un pipeline diario idempotente (si lo corres 3 veces para la misma fecha, jamás duplica filas).</li>
+            <li data-kind="project">Proyecto Élite P07: <strong>Data Warehouse Automatizado "Pulso Urbano Medellín"</strong> (Docker + Airflow idempotente + <code>dbt Core</code> Medallion + SCD Tipo 2 + +25 tests + portal de linaje publicado).</li>
+            <li data-kind="cert">Certificaciones Modern Data Stack: <strong>dbt Official Badges (Gratis)</strong> + meta <strong>dbt Certified Developer</strong> y <strong>Astronomer Apache Airflow Certification</strong> (patrocinadas ya trabajando).</li>
+            <li data-kind="boss">Jefe + Exposición Fase 6: Sabotaje en vivo de pipeline + exposición arquitectónica de tu modelo Medallion y SCD Tipo 2. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Speed-Debugging de Incidentes (5m → 3m → 1m): El pipeline amaneció roto — aislar el fallo en Airflow/dbt en 5m, corregir idempotencia en 3m y dar reporte post-mortem en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 6:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f6"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 7: SPARK, PARQUET, LAKEHOUSE -->
+    <div class="phase glass" data-phase="f7" data-block="2">
+      <button class="sign" type="button">
+        <span class="exitnum">7</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 7 &middot; ~80 HORAS REALES</span>
+          <span class="phase-name">Big Data Internals: Parquet, PySpark, Delta Lake / Iceberg y Databricks</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f7">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> Fase 6 aprobada + comprensión de memoria vs disco vs red.</div>
+            <div class="chisme-box"><strong>🗣️ Pregunta Fija Senior:</strong> "¿Por qué Parquet es 30 veces más barato y rápido que CSV en la nube, y qué diablos es un Shuffle en Spark?" Saber responder esto con precisión física te pone en el Top 5%.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">Internals de <strong>Apache Parquet</strong>: Almacenamiento columnar, Row Groups, compresión Snappy/Zstd, <em>Column Pruning</em> y <em>Predicate Pushdown</em>.</li>
+            <li data-kind="theory"><strong>PySpark</strong> por dentro: Driver vs Executors, Lazy Evaluation, Narrow vs Wide Transformations (<strong>Shuffle</strong>), <em>Broadcast Joins</em>, <em>Data Skew</em> y Catalyst Optimizer.</li>
+            <li data-kind="theory">Formatos Lakehouse Abiertos: <strong>Delta Lake</strong> y <strong>Apache Iceberg</strong> (transacciones ACID sobre nube, <code>_delta_log</code>, <em>Time Travel</em>, Schema Evolution, compactación de archivos pequeños y Liquid Clustering / Z-Order).</li>
+            <li data-kind="theory"><strong>Databricks</strong>: Unity Catalog, Auto Loader, Workflows y Pipelines Declarativos (DLT).</li>
+            <li data-kind="bronce">Bronce: Transformar millones de viajes reales de Uber/Taxi NYC (Parquet) en PySpark evitando acciones innecesarias.</li>
+            <li data-kind="plata">Plata: Diagnosticar en el Spark UI un join lento por <em>Shuffle / Skew</em> y acelerarlo 10x con <code>broadcast()</code> y particionado correcto.</li>
+            <li data-kind="oro">Oro: Implementar tabla Delta Lake con <code>MERGE INTO</code> (upserts), auditar versiones anteriores con <em>Time Travel</em> y optimizar archivos pequeños.</li>
+            <li data-kind="project">Proyecto Élite P08: <strong>Lakehouse Distribuido a Escala Real: +30 Millones de Viajes (NYC TLC Parquet)</strong> en PySpark + Delta Lake / Apache Iceberg con evidencia de optimización en Spark UI.</li>
+            <li data-kind="cert">Certificaciones Lakehouse: <strong>Databricks Lakehouse Fundamentals (Gratis)</strong> + <strong>Databricks Certified Data Engineer Associate</strong> ($100 USD con voucher 50% Learning Festival).</li>
+            <li data-kind="boss">Jefe + Exposición Fase 7: Defensa en pizarra de arquitectura distribuida, Parquet internals y optimización Spark UI. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun Spark (5m → 3m → 1m): Reescribir query PySpark con Data Skew/Shuffle mortal a Broadcast + particionamiento limpio en 5m, 3m y 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 7:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f7"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 8: CLOUD, TERRAFORM, CI/CD, FINOPS -->
+    <div class="phase glass" data-phase="f8" data-block="2">
+      <button class="sign" type="button">
+        <span class="exitnum">8</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 8 &middot; ~90 HORAS + SEMANA DE CONSOLIDACIÓN &middot; 1 NUBE PRINCIPAL PRIMERO</span>
+          <span class="phase-name">Cloud Data Engineering (1º MS Fabric/Azure Colombia → 2º AWS), Terraform, CI/CD y FinOps</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f8">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="milestone">
+            <strong>⭐ DIFERENCIADOR CERO COMPETENCIA:</strong> Programar un script te hace Junior; levantar toda la nube con <strong>Terraform</strong>, testear cada cambio con <strong>GitHub Actions CI/CD</strong> y calcular cuánto dinero ahorras con <strong>FinOps</strong> te convierte en un Ingeniero Senior por el que las empresas se pelean.
+          </div>
+          <ul>
+            <li data-kind="theory">🧱 <strong>Cimiento Pre-Cloud (Ing. Sistemas):</strong> Comandos de Terminal Linux/Bash y Redes Básicas reales (qué es una IP, <code>localhost</code>, puertos <code>5432/443/22</code>, DNS, HTTP, SSH, VPC, Subnets y Firewalls).</li>
+            <li data-kind="theory">Seguridad y gobierno Cloud: IAM (mínimo privilegio, roles vs llaves) y alertas de presupuesto (<em>Billing Alarms</em> antes de tocar nada).</li>
+            <li data-kind="theory"><strong>Nube #1 Principal (Mercado Colombia):</strong> <strong>Microsoft Fabric &amp; Azure</strong> a fondo (OneLake, Lakehouse, Data Factory, PySpark, Direct Lake — Ruta <strong>DP-700</strong>) + sandbox gratuito de BigQuery.</li>
+            <li data-kind="theory"><strong>Nube #2 Traducción Global (Mercado USD):</strong> Mapear lo aprendido a <strong>AWS</strong> (S3, Glue, Athena, Lambda, Step Functions) sin estudiar dos nubes desde cero a la vez.</li>
+            <li data-kind="theory">Infraestructura como Código con <strong>Terraform</strong> + <strong>GitHub Actions CI/CD</strong> (ejecutar <code>ruff</code>, <code>pytest</code> y <code>dbt test</code> automáticamente en cada Pull Request).</li>
+            <li data-kind="bronce">Bronce: Configurar cuenta Cloud segura con MFA, alerta de costo de $5 USD y políticas IAM de mínimo privilegio.</li>
+            <li data-kind="plata">Plata: Desplegar buckets Data Lake (raw/silver/gold) y roles IAM 100% con código <code>Terraform</code> + workflow de CI en GitHub Actions.</li>
+            <li data-kind="oro">Oro: Auditoría FinOps real — demostrar matemáticamente la diferencia de factura en Athena/Cloud al consultar 1 TB en CSV sin particionar vs Parquet particionado y comprimido.</li>
+            <li data-kind="project">Proyecto Élite P09: <strong>Plataforma Cloud Serverless 100% en Terraform + GitHub Actions CI/CD + Auditoría Real de Ahorro FinOps</strong> (AWS &amp; Microsoft Fabric).</li>
+            <li data-kind="cert">Certificación Cloud Colombia/LatAm: <strong>Microsoft DP-700 (Fabric Data Engineer Associate)</strong> (~$55 USD estudiante UNIMINUTO).</li>
+            <li data-kind="cert">Certificación Cloud Global USD: <strong>AWS Certified Data Engineer – Associate (DEA-C01)</strong> ($75 USD usando voucher 50% de AWS).</li>
+            <li data-kind="cert">Certificación Diferenciadora IaC: <strong>HashiCorp Certified: Terraform Associate</strong> ($70.50 USD — casi ningún Data Engineer la tiene).</li>
+            <li data-kind="boss">Jefe + Exposición Fase 8: System Design Interview en pizarra + defensa de presupuesto FinOps ante CTO. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Speed-Debugging Cloud &amp; FinOps (5m → 3m → 1m): Auditar fuga de seguridad IAM y factura AWS/Azure disparada en 5m, proponer fix arquitectónico en 3m y pitch al CTO en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 8:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f8"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block-banner">👑 BLOQUE 3 (~180 HORAS REALES): TIEMPO REAL, GOBERNANZA E IA DE DATOS CON EVALS</div>
+
+    <!-- FASE 9: STREAMING & GOVERNANCE -->
+    <div class="phase glass" data-phase="f9" data-block="3">
+      <button class="sign" type="button">
+        <span class="exitnum">9</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 9 &middot; ~85 HORAS REALES</span>
+          <span class="phase-name">Streaming en Tiempo Real (Kafka/Redpanda + CDC), Calidad y Gobernanza</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f9">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="callout-row">
+            <div class="prereq"><strong>🔑 Requisitos:</strong> Pipelines Batch y Cloud dominados (Fases 6–8). Lectura selecta de <em>Designing Data-Intensive Applications (Kleppmann)</em>.</div>
+            <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> Así calcula Uber en vivo cuántos carros libres hay bajo aguacero en El Poblado cada 3 segundos sin esperar al reporte del día siguiente.</div>
+          </div>
+          <ul>
+            <li data-kind="theory">Arquitectura de Eventos con <strong>Kafka / Redpanda</strong>: Topics, Particiones, Consumer Groups, Offsets y garantías de entrega.</li>
+            <li data-kind="theory"><strong>Change Data Capture (CDC) con Debezium</strong>: Capturar cambios en tiempo real del log WAL de PostgreSQL sin ahogar la base transaccional.</li>
+            <li data-kind="theory">Gobernanza y Confianza: <strong>Data Contracts</strong>, observabilidad automatizada (<strong>Soda / Great Expectations</strong>), linaje de datos y protección de PII (<strong>Ley 1581 Habeas Data Colombia</strong> / GDPR).</li>
+            <li data-kind="bronce">Bronce: Productor y consumidor en Python enviando coordenadas GPS simuladas de vehículos a un topic particionado en Redpanda/Kafka.</li>
+            <li data-kind="plata">Plata: Implementar circuito "Circuit Breaker / Quarantine" con Soda/Great Expectations que detenga datos corruptos antes de tocar la capa Gold y envíe alerta a Slack/Discord.</li>
+            <li data-kind="oro">Oro: Pipeline CDC en vivo desde PostgreSQL con enmascaramiento automático de cédulas/teléfonos (PII) y ventana de agregación en tiempo real.</li>
+            <li data-kind="project">Proyecto Élite P10: <strong>Motor Antifraude Financiero y Detección de GPS Spoofing en Tiempo Real (&lt;2s)</strong> con PostgreSQL CDC (Debezium) + Kafka/Redpanda.</li>
+            <li data-kind="project">Proyecto Élite P11: <strong>Sistema Inmune de Datos: Data Contracts, Observabilidad y Cumplimiento Habeas Data (PII)</strong> con Soda/Great Expectations y alertas en vivo.</li>
+            <li data-kind="cert">Certificación Olimpo Senior (Meta Empresa): <strong>SnowPro Core (Snowflake)</strong> o <strong>Databricks Certified Data Engineer PROFESSIONAL</strong>.</li>
+            <li data-kind="boss">Jefe + Exposición Fase 9: Defensa de Arquitectura Batch vs Streaming, CDC y Data Contracts. Meta ≥ 8.5/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun Streaming (5m → 3m → 1m): Diseñar contrato de datos + regla de cuarentena y diagnosticar desfase de consumidores Kafka en 5m, 3m y 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Fase 9:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f9"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FASE 10: AI DATA ENGINEERING -->
+    <div class="phase glass" data-phase="f10" data-block="3">
+      <button class="sign" type="button">
+        <span class="exitnum">10</span>
+        <span class="sign-text">
+          <span class="eyebrow">SALIDA 10 &middot; ~95 HORAS REALES &middot; CORONACIÓN SENIOR</span>
+          <span class="phase-name">Ingeniería de Datos para IA (RAG, pgvector, Text-to-SQL Seguro y Capstone Senior)</span>
+          <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+        </span>
+        <span class="phase-meta"><span class="grade-pill" data-grade-badge="f10">Sin nota</span><span class="mini-progress"></span><span class="chevron">▾</span></span>
+      </button>
+      <div class="phase-body-wrap">
+        <div class="phase-body">
+          <div class="golden-rule">
+            <strong>🤖 LA LEY DE ORO DE LA ERA IA:</strong> <em>"La IA no reemplaza al Ingeniero de Datos; reemplaza al que no sabe construir la infraestructura de datos confiable que alimenta a la IA."</em> Sin buenos pipelines, contratos y capas semánticas, cualquier LLM alucina basura.
+          </div>
+          <ul>
+            <li data-kind="theory">🧱 <strong>Cimiento Pre-IA (Ing. Sistemas):</strong> Repaso sólido de Estadística/Probabilidad y la intuición geométrica de Vectores, Matrices y Similitud Coseno (de dónde salen matemáticamente los Embeddings).</li>
+            <li data-kind="theory">Pipelines de Datos no estructurados para <strong>RAG Empresarial</strong>: Chunking inteligente, Embeddings, PostgreSQL con <code>pgvector</code> y búsqueda híbrida.</li>
+            <li data-kind="theory"><strong>Text-to-SQL Seguro con Guardrails</strong>: Conectar LLMs exclusivamente a vistas semánticas limpias (marts de dbt) con usuario de solo lectura, validación SQL y límites de costo.</li>
+            <li data-kind="theory"><strong>Evaluación Rigurosa de IA (LLM Evals):</strong> Medir matemáticamente precisión de SQL generado, <em>faithfulness</em> de RAG y tasa de rechazo ante preguntas trampa (cero demos de humo).</li>
+            <li data-kind="theory">Exposición moderna de herramientas de datos vía <strong>FastAPI</strong> y <strong>MCP Servers</strong> + interfaz ejecutiva en Streamlit / Web.</li>
+            <li data-kind="bronce">Bronce: Indexar manuales operativos en <code>pgvector</code> y construir búsqueda semántica evaluando precisión de recuperación.</li>
+            <li data-kind="plata">Plata: Agente Text-to-SQL con guardrails que rechace intentos de <code>DROP/DELETE</code> o consultas fuera de dominio y devuelva tabla + explicación verificable.</li>
+            <li data-kind="project">Proyecto Élite P12 (Capstone Senior &amp; Tesis UNIMINUTO): <strong>Copiloto Ejecutivo Autónomo &amp; Servidor MCP de Datos</strong> (Safe Text-to-SQL sobre capa semántica dbt + RAG <code>pgvector</code> + FastAPI desplegado + Video Demo 3 min).</li>
+            <li data-kind="cert">Certificación Coronación Data + AI: <strong>Google Cloud Professional Data Engineer</strong> o <strong>Databricks Generative AI Engineer Associate</strong>.</li>
+            <li data-kind="boss">Jefe Final + Exposición de Grado Top 1%: Defensa integral de Arquitectura Senior + Mock Interview en Inglés Técnico + Auditoría Final. Meta ≥ 9.0/10.</li>
+            <li data-kind="speedrun">Prueba Final Speedrun Maestro (5m → 3m → 1m): Diseño completo de arquitectura End-to-End en blanco en 5m, defensa de trade-offs en 3m y pitch ejecutivo letal en 1m.</li>
+          </ul>
+          <div class="grade-box">
+            <label>🎯 Calificación Oficial Examen Jefe Final Fase 10:</label>
+            <div class="grade-input-wrap"><input class="grade-input" type="number" min="0" max="10" step="0.1" placeholder="—" data-grade-input="f10"><span>/ 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- TAB 2: LOS 12 PROYECTOS NO-GENÉRICOS DE ÉLITE             -->
+<!-- ========================================================= -->
+<div class="tab-panel" id="tab-proyectos">
+  <div class="panel-wrap">
+    <div class="golden-rule">
+      <strong>🏆 4 SISTEMAS INSIGNIA EVOLUTIVOS EN GITHUB + 8 LABORATORIOS INTERNOS (CERO GENÉRICOS, CERO QUEMARTE):</strong><br>
+      En vez de perder meses maquillando 12 repositorios sueltos, tus 12 hitos construyen <strong>4 Sistemas Insignia Evolutivos</strong> que crecen contigo fase tras fase (1. <em>Tu Propia App + Datos Reales Uber vs InDrive</em>, 2. <em>Cazador Forense Anticorrupción SECOP II → Lakehouse Cloud</em>, 3. <em>Torre BPO &amp; Fintech A/B → Antifraude Tiempo Real</em>, y 4. <em>Copiloto IA + MCP con LLM Evals</em>). Planos completos en <code>02-Portafolio-Proyectos/CATALOGO-12-PROYECTOS-ELITE.md</code>.
+    </div>
+    <div class="cards-grid">
+      <div class="info-card glass">
+        <span class="eyebrow">P01 · FASE 0 · ARQUITECTURA DESDE CERO</span>
+        <h3>Arquitectura Super-App Multi-Servicio (3NF → Kimball)</h3>
+        <p>Diseño relacional transaccional sin anomalías para una app tipo Rappi/Uber (viajes, billetera, comercios) y su transformación a Data Warehouse Estrella con DDL real.</p>
+        <div class="pill-row"><span class="mini-pill">ERD / 3NF</span><span class="mini-pill">Kimball Star</span><span class="mini-pill">DDL SQL</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P02 · FASE 1 · EXCEL SPEEDRUNNER FINANCIERO</span>
+        <h3>Simulador Financiero &amp; Unit Economics de Flota</h3>
+        <p>Modelo estilo consultoría financiera en el Valle de Aburrá con <code>LAMBDA</code>, <code>LET</code>, matrices de sensibilidad, Power Query <code>M</code> y Power Pivot para hallar margen neto real por hora.</p>
+        <div class="pill-row"><span class="mini-pill">LAMBDA / LET</span><span class="mini-pill">Power Query M</span><span class="mini-pill">Power Pivot</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P03 · FASE 2 · SQL FORENSE VIRALIZABLE</span>
+        <h3>Cazador Forense Anticorrupción en Contratación Pública (SECOP II)</h3>
+        <p>Sobre contratos reales del Estado colombiano: detecta fraccionamiento de contratos con <code>LAG/LEAD</code>, sobrecostos P99 y fraude contable con <strong>Ley de Benford</strong> + <code>EXPLAIN ANALYZE</code>.</p>
+        <div class="pill-row"><span class="mini-pill">PostgreSQL</span><span class="mini-pill">DuckDB</span><span class="mini-pill">Ley de Benford</span><span class="mini-pill">Window Functions</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P04 · FASE 3 · BI EJECUTIVO &amp; SEGURIDAD</span>
+        <h3>Torre de Control BPO &amp; Logística de Última Milla</h3>
+        <p>Conectado a SQL con Query Folding: cuantifica en dinero cada minuto de retraso SLA, Pareto 80/20 en DAX, doble fecha activa/inactiva y seguridad <strong>RLS dinámica</strong>.</p>
+        <div class="pill-row"><span class="mini-pill">Power BI</span><span class="mini-pill">DAX Avanzado</span><span class="mini-pill">Query Folding</span><span class="mini-pill">RLS</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P05 · FASE 4 · FINTECH &amp; EXPERIMENTACIÓN</span>
+        <h3>Laboratorio Fintech: A/B Testing, Churn y Riesgo de Crédito</h3>
+        <p>Evaluación estadística rigurosa de experimentos sobre billetera digital/crédito: poder estadístico, Paradoja de Simpson y balance entre retención y morosidad.</p>
+        <div class="pill-row"><span class="mini-pill">Estadística</span><span class="mini-pill">A/B Testing</span><span class="mini-pill">Fintech Metrics</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P06 · FASE 5 · SOFTWARE ENGINEERING EN DATOS</span>
+        <h3>SDK Python Resiliente Multi-API (BanRep TRM + Clima + Tráfico)</h3>
+        <p>Cero notebooks sueltos: paquete instalable con CLI, <code>uv</code>, contratos <code>Pydantic</code>, Dead-Letter Queue, cobertura &gt;85% en <code>pytest</code> y motor <code>Polars + DuckDB</code> 15x más rápido.</p>
+        <div class="pill-row"><span class="mini-pill">Python + uv</span><span class="mini-pill">Pydantic + pytest</span><span class="mini-pill">Polars &amp; DuckDB</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P07 · FASE 6 · ANALYTICS ENGINEERING</span>
+        <h3>Data Warehouse Automatizado "Pulso Urbano Medellín"</h3>
+        <p>Pipeline contenedorizado e idempotente (Docker + Airflow) transformado en capas Bronze/Silver/Gold con <code>dbt Core</code>, historia SCD Tipo 2, +25 tests y portal de linaje.</p>
+        <div class="pill-row"><span class="mini-pill">Docker</span><span class="mini-pill">Airflow</span><span class="mini-pill">dbt Core (SCD2)</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P08 · FASE 7 · BIG DATA ESCALA REAL</span>
+        <h3>Lakehouse Distribuido: +30 Millones de Viajes en PySpark</h3>
+        <p>Procesamiento masivo NYC TLC Parquet sobre Delta Lake / Apache Iceberg con evidencia real en Spark UI eliminando Data Skew/Shuffle, Time Travel y Liquid Clustering.</p>
+        <div class="pill-row"><span class="mini-pill">PySpark</span><span class="mini-pill">Delta / Iceberg</span><span class="mini-pill">30M+ Filas</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P09 · FASE 8 · CLOUD, DEVOPS &amp; FINOPS</span>
+        <h3>Plataforma Cloud Serverless 100% Terraform + CI/CD + FinOps</h3>
+        <p>Infraestructura AWS / MS Fabric desplegada sin clics manuales, GitHub Actions bloqueando PRs defectuosos y reporte FinOps demostrando 80% de ahorro en factura cloud.</p>
+        <div class="pill-row"><span class="mini-pill">Terraform</span><span class="mini-pill">GitHub Actions</span><span class="mini-pill">AWS / Fabric FinOps</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P10 · FASE 9 · TIEMPO REAL &lt;2 SEGUNDOS</span>
+        <h3>Motor Antifraude Financiero &amp; GPS Spoofing en Vivo</h3>
+        <p>Captura en tiempo real con Debezium CDC desde PostgreSQL hacia Kafka/Redpanda para detectar tarjetas clonadas ("viajes imposibles") y bloquear transacciones al vuelo.</p>
+        <div class="pill-row"><span class="mini-pill">Kafka / Redpanda</span><span class="mini-pill">Debezium CDC</span><span class="mini-pill">Real-Time Fraud</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P11 · FASE 9 · CALIDAD &amp; GOBERNANZA</span>
+        <h3>Sistema Inmune de Datos: Data Contracts &amp; Habeas Data</h3>
+        <p>Framework con Soda / Great Expectations que frena Schema Drift, monitorea frescura y anonimiza PII automáticamente cumpliendo Ley 1581 de Colombia y GDPR.</p>
+        <div class="pill-row"><span class="mini-pill">Data Contracts</span><span class="mini-pill">Soda / GX</span><span class="mini-pill">PII / Habeas Data</span></div>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">P12 · FASE 10 · CAPSTONE SENIOR &amp; TESIS GRADO</span>
+        <h3>Copiloto Ejecutivo Autónomo &amp; Servidor MCP de Datos</h3>
+        <p>Une capa semántica dbt + vectores en <code>pgvector</code> para ejecutar Text-to-SQL seguro con guardrails + RAG híbrido, expuesto por FastAPI/MCP con app pública y Video Demo.</p>
+        <div class="pill-row"><span class="mini-pill">MCP Server</span><span class="mini-pill">Safe Text-to-SQL</span><span class="mini-pill">pgvector RAG</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- TAB 3: ARSENAL JUEGOS, LIBROS, SIMULADORES Y PLATAFORMAS  -->
+<!-- ========================================================= -->
+<div class="tab-panel" id="tab-arsenal">
+  <div class="panel-wrap">
+    <div class="golden-rule">
+      <strong>🎮 ARSENAL COMPLETO 100% GRATUITO Y MODO ESPORTS:</strong> Cero excusas y cero aburrimiento. Aquí tienes videojuegos técnicos, simuladores visuales para ver qué pasa en la memoria RAM ("¿de dónde sale cada cosa?"), casos oficiales del Mundial de Excel, datasets reales de millones de filas y los 5 libros legendarios. Detalle completo en <code>00-Centro-de-Mando/ARSENAL-RECURSOS-JUEGOS-LIBROS.md</code>.
+    </div>
+    <div class="cards-grid">
+      <div class="info-card glass">
+        <span class="eyebrow">🏎️ EXCEL ESPORTS &amp; SPEEDRUN (SIN MOUSE)</span>
+        <h3>Entrena como Campeón Mundial (FMWC)</h3>
+        <p>• <a href="https://fmworldcup.com/free-resources/" target="_blank">Microsoft Excel World Championship (Casos Gratis FMWC)</a><br>
+           • <a href="https://keycombiner.com/" target="_blank">KeyCombiner</a> (Memoriza atajos Excel y VS Code sin ratón)<br>
+           • <a href="https://excel-practice-online.com/" target="_blank">Excel Practice Online</a> &amp; <a href="https://edu.gcfglobal.org/es/excel-365/" target="_blank">GCFGlobal Excel</a><br>
+           • Canal YouTube: <strong>Financial Modeling World Cup / Excel Esports</strong></p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🔬 "¿DE DÓNDE SALE TODO?" (SIMULADORES GRATIS)</span>
+        <h3>Mira las Tripas de la RAM, Índices y Estadística</h3>
+        <p>• <strong>Harvard CS50 en Español (Clase 0 YouTube):</strong> De electricidad a bits y algoritmos.<br>
+           • <a href="https://pythontutor.com/" target="_blank">Python Tutor</a>: Dibuja en vivo qué pasa en la memoria RAM línea por línea.<br>
+           • <a href="https://visualgo.net/es" target="_blank">VisuAlgo</a>: Anima árboles B-Tree (índices SQL) y Hash Tables.<br>
+           • <a href="https://seeing-theory.brown.edu/es.html" target="_blank">Seeing Theory (Brown Univ.)</a>: Estadística visual interactiva.</p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🕹️ VIDEOJUEGOS DE SQL (FASE 2)</span>
+        <h3>Aprende SQL Resolviendo Crímenes y Sobreviviendo</h3>
+        <p>• <a href="https://mystery.knightlab.com/" target="_blank">SQL Murder Mystery</a> (Atrapa al asesino con JOINs)<br>
+           • <a href="https://www.sqlnoir.com/" target="_blank">SQL Noir</a> (Casos detectivescos cine negro)<br>
+           • <a href="https://sql-island.informatik.uni-kl.de/" target="_blank">SQL Island</a> (Sobrevive en la isla con SQL)<br>
+           • <a href="https://lost-at-sql.therobinlord.com/" target="_blank">Lost at SQL</a> &amp; <a href="https://sqlpd.com/" target="_blank">SQL Police Dept</a></p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🌿 JUEGOS DE GIT, LINUX Y REGEX</span>
+        <h3>Visualiza Ramas y Domina la Terminal</h3>
+        <p>• <a href="https://learngitbranching.js.org/?locale=es_ES" target="_blank">Learn Git Branching</a> (Fase 0 — Ves moverse HEAD y ramas)<br>
+           • <a href="https://ohmygit.org/" target="_blank">Oh My Git!</a> (Juego open-source de cartas mágicas Git)<br>
+           • <a href="https://overthewire.org/wargames/bandit/" target="_blank">OverTheWire: Bandit</a> (Fase 6 — Juego hacker SSH Linux)<br>
+           • <a href="https://regexone.com/" target="_blank">RegexOne</a> (Fase 5 — Puzzles rápidos de expresiones regulares)</p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🏋️ PLATAFORMAS DE PRUEBAS TÉCNICAS</span>
+        <h3>Donde Entrenan los que Pasan Entrevistas FAANG</h3>
+        <p>• <a href="https://sqlbolt.com/" target="_blank">SQLBolt</a> &amp; <a href="https://pgexercises.com/" target="_blank">PGExercises</a> (100% Gratis, PostgreSQL puro)<br>
+           • <a href="https://datalemur.com/" target="_blank">DataLemur</a> (Preguntas reales de Uber, Amazon, Spotify, Meta)<br>
+           • <a href="https://www.stratascratch.com/" target="_blank">StrataScratch</a> (Casos reales de Uber y Lyft)<br>
+           • <a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank">LeetCode SQL 50</a>, <a href="https://8weeksqlchallenge.com/" target="_blank">8 Week SQL Challenge</a> y <a href="https://exercism.org/tracks/python" target="_blank">Exercism Python</a></p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🗄️ DATASETS REALES (PROHIBIDO TITANIC/IRIS)</span>
+        <h3>Fuentes de Millones de Filas para tus Proyectos</h3>
+        <p>• <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank">NYC TLC Uber/Taxi Parquet</a> (Millones de viajes reales)<br>
+           • <a href="https://www.datos.gov.co/" target="_blank">Datos Abiertos Colombia</a> &amp; <strong>MEData Medellín</strong> (Tráfico, clima SIATA)<br>
+           • <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank">Olist E-Commerce</a> (100k órdenes en 8 tablas relacionales)<br>
+           • <a href="https://open-meteo.com/" target="_blank">Open-Meteo API</a> (API clima gratis sin tarjeta para pipelines)</p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">📚 LOS 5 LIBROS SAGRADOS (EN ORDEN EXACTO)</span>
+        <h3>Lee Solo el Capítulo Quirúrgico en su Fase</h3>
+        <p>1. <strong>Fase 3:</strong> <em>Storytelling with Data</em> (Knaflic)<br>
+           2. <strong>Fase 2–3:</strong> <a href="https://use-the-index-luke.com/es" target="_blank">SQL Performance Explained (Gratis)</a> + <em>Kimball Cap. 1–3</em><br>
+           3. <strong>Fase 4:</strong> <em>Naked Statistics</em> (Wheelan — cero fórmulas aburridas)<br>
+           4. <strong>Fase 6–8:</strong> <em>Fundamentals of Data Engineering</em> (Reis &amp; Housley)<br>
+           5. <strong>Fase 9–10:</strong> <em>Designing Data-Intensive Applications</em> (Kleppmann)</p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">🎧 CANALES Y BLOGS DE INGENIERÍA REAL</span>
+        <h3>Aprende Cómo Piensan los Arquitectos Senior</h3>
+        <p>• <strong>Power BI / Motor DAX:</strong> <a href="https://www.sqlbi.com/articles/" target="_blank">SQLBI</a>, Guy in a Cube, Miguel Caballero.<br>
+           • <strong>Data Engineering:</strong> Seattle Data Guy, Zach Wilson, Darshil Parmar, <a href="https://www.startdataengineering.com/" target="_blank">Start Data Engineering</a>.<br>
+           • <strong>Tu Industria por Dentro:</strong> <a href="https://www.uber.com/blog/engineering/data/" target="_blank">Uber Engineering Data Blog</a> y <a href="https://learn.microsoft.com/es-es/training/" target="_blank">Microsoft Learn Gratis</a>.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- TAB 4: LAS 13 CERTIFICACIONES MUNDIALES Y PRECIOS         -->
+<!-- ========================================================= -->
+<div class="tab-panel" id="tab-certs">
+  <div class="panel-wrap">
+    <div class="milestone">
+      <strong>🏅 EL MAPA COMPLETO DE 13 CREDENCIALES MUNDIALES (CERO ESCASEZ, 100% ESTRATEGIA):</strong><br>
+      Aquí tienes la escalera entera desde <strong>$0 USD</strong> hasta el <strong>Olimpo Senior Mundial</strong>. Estrategia financiera inteligente: hoy gastas <strong>$0</strong>; usas tu correo <code>@uniminuto.edu.co</code> para pagar una fracción en las de salida de Uber, y haces que <strong>tu futura empresa te pague las de $150–$200 USD</strong> cuando ya estés contratado. Detalle completo en <code>CERTIFICACIONES-ESTRATEGIA-PRECIOS.md</code>.
+    </div>
+    <div class="cards-grid">
+      <div class="info-card glass">
+        <span class="eyebrow">🆓 NIVEL 0 · $0 USD · ENTRENAMIENTO OFICIAL GRATIS</span>
+        <h3>4 Credenciales Gratuitas para Arrancar</h3>
+        <p>1. <strong>HackerRank SQL (Basic, Intermediate &amp; Advanced)</strong> — Fase 2.<br>
+           2. <strong>dbt Learn Official Badges</strong> (Fundamentals, Jinja, Refactoring) — Fase 6.<br>
+           3. <strong>Databricks Academy Accreditations</strong> (Lakehouse &amp; GenAI Fundamentals) — Fase 7.<br>
+           4. <strong>Kaggle Official Micro-Certificates</strong> (SQL, Pandas, Cleaning).</p>
+        <div class="price-tag">💵 Costo: <strong>$0 COP (100% Gratis)</strong> · Valida velocidad bajo reloj desde los primeros meses.</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥉 ESCALÓN 1 · FASE 1 · EXCEL SPEEDRUNNER</span>
+        <h3>1. Microsoft Office Specialist: Excel Expert (MO-211)</h3>
+        <p>No es el nivel básico Associate: es el sello oficial <strong>EXPERT</strong> de Microsoft 365 (fórmulas matriciales, modelos, macros). Pregunta en UNIMINUTO si tienen voucher Certiport gratuito para estudiantes.</p>
+        <div class="price-tag">🇨🇴 Estudiante / Convenio: <strong>$0 a ~$60 USD</strong> (Normal: $100 USD).</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥉 ESCALÓN 1 · SEMANA 17 · ¡BOLETO DE SALIDA DE UBER!</span>
+        <h3>2. Microsoft PL-300: Power BI Data Analyst Associate</h3>
+        <p><strong>LA #1 OBLIGATORIA PARA TU PRIMER EMPLEO.</strong> El filtro rey en bancos, retail, consultoras y empresas en Colombia y LatAm para Analista de Datos / BI.</p>
+        <div class="price-tag">🇨🇴 Precio Estudiante UNIMINUTO: <strong>~$55 USD (~$235,000 COP)</strong><br><small>Precio EE. UU.: $165 USD · Colombia sin desc.: ~$99 USD</small></div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥉 ESCALÓN 1 · SEMANA 20 · PUENTE A NUBE</span>
+        <h3>3. Microsoft DP-900 (Azure Data) &amp; AWS Cloud Practitioner</h3>
+        <p>Validan tus cimientos de bases relacionales, NoSQL, warehousing y nube. Además, aprobar una de AWS te regala automáticamente un <strong>voucher del 50% OFF</strong> para tu siguiente examen AWS.</p>
+        <div class="price-tag">🇨🇴 <strong>DP-900 Estudiante: ~$35 USD</strong> · <strong>AWS CLF-C02: $100 USD</strong> (da 50% OFF en la siguiente).</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥈 ESCALÓN 2 · FASE 6–7 · MODERN DATA STACK</span>
+        <h3>4 y 5. dbt Certified Developer + Astronomer Apache Airflow</h3>
+        <p>Las dos joyas de Analytics Engineering y Orquestación. Tener dbt + Airflow certificados te abre vacantes remotas en dólares donde pagan el triple del promedio local.</p>
+        <div class="price-tag">💵 <strong>dbt Developer: $200 USD</strong> · <strong>Astronomer Airflow: $150 USD</strong><br><small>💡 Regla: Pídelas pagadas 100% por la empresa donde entres como Analista.</small></div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥈 ESCALÓN 2 · FASE 7 · BIG DATA &amp; SPARK</span>
+        <h3>6. Databricks Certified Data Engineer Associate</h3>
+        <p>Certifica que dominas PySpark, Delta Lake, arquitectura Medallion, Auto Loader y Unity Catalog sobre volúmenes masivos.</p>
+        <div class="price-tag">💵 <strong>$100 USD con voucher 50%</strong> en <em>Databricks Learning Festivals</em> (Normal: $200 USD).</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥈 ESCALÓN 2 · FASE 8 · REY CORPORATIVO COLOMBIA</span>
+        <h3>7. Microsoft DP-700: Fabric Data Engineer Associate</h3>
+        <p>Reemplazó a la retirada <code>DP-203</code>. Certifica OneLake, Lakehouse, PySpark, T-SQL y Data Factory en Microsoft Fabric (el ecosistema favorito de la gran empresa colombiana).</p>
+        <div class="price-tag">🇨🇴 Precio Estudiante UNIMINUTO: <strong>~$55 USD (~$235,000 COP)</strong>.</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥈 ESCALÓN 2 · FASE 8 · REY STARTUPS &amp; EE. UU.</span>
+        <h3>8. AWS Certified Data Engineer – Associate (DEA-C01)</h3>
+        <p>El estándar pesado para Mercado Libre, Rappi, Nu, fintechs y empresas tech de EE. UU. (S3, Glue, Athena, Redshift, Kinesis, IAM, FinOps).</p>
+        <div class="price-tag">💵 <strong>$75 USD</strong> aplicando el voucher de 50% de AWS (Normal: $150 USD).</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥇 ESCALÓN 3 · FASE 8+ · EL GOLPE DIFERENCIADOR</span>
+        <h3>9. HashiCorp Certified: Terraform Associate (003)</h3>
+        <p>Barata y letal: casi ningún Data Engineer en Latinoamérica está certificado en Infraestructura como Código. Te pone instantáneamente por encima de la fila.</p>
+        <div class="price-tag">💵 Precio Oficial: <strong>$70.50 USD</strong> · Retorno de inversión brutal.</div>
+      </div>
+
+      <div class="info-card glass">
+        <span class="eyebrow">🥇 ESCALÓN 3 · OLIMPO TOP 1% SENIOR MUNDIAL</span>
+        <h3>10, 11 y 12. Databricks PROFESSIONAL · SnowPro Core · GCP Professional Data Engineer</h3>
+        <p>Tus trofeos finales de Arquitecto Senior y Data + AI (sumando <strong>Databricks Generative AI Engineer</strong> en Fase 10). Cuando tienes 1 o 2 de estas junto a tu título de Ing. de Sistemas, tú eliges dónde y en qué moneda trabajar.</p>
+        <div class="price-tag">👑 Nivel Leyenda ($175–$200 USD, patrocinadas por empleador en etapa Senior).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- TAB 5: ESTRATEGIA UNIMINUTO COMPLETA (SEM I AL X)         -->
+<!-- ========================================================= -->
+<div class="tab-panel" id="tab-uniminuto">
+  <div class="panel-wrap">
+    <div class="golden-rule">
+      <strong>🎓 MAPA COMPLETO DE TUS 10 SEMESTRES EN UNIMINUTO (ISUTV-111040):</strong> No desperdicies tu título ni tu energía. Aquí está cómo atacar cada bloque de tu carrera para graduarte siendo un PRO real, no un egresado más con cartón vacío. Detalle materia por materia en <code>00-Centro-de-Mando/ESTRATEGIA-UNIMINUTO.md</code>.
+    </div>
+    <div class="cards-grid">
+      <div class="info-card glass sem-badge-red">
+        <span class="eyebrow" style="color:var(--danger)">SEMESTRES I – IV · CIMIENTOS DE HIERRO</span>
+        <h3>Bases de Datos, Lógica, Estructuras y ACID</h3>
+        <p>🔴 <strong>Modo Dios:</strong> <em>Fundamentos de BD, Admin. de BD, Lógica de Programación, Estructura de Datos</em> (Hash tables y árboles B-Tree) y <em>Sistemas Transaccionales</em> (ACID).<br>
+           🟡 <strong>Apalancar:</strong> <em>Álgebra Lineal</em> (vectores), <em>Matemáticas Discretas</em> (lógica booleana y conjuntos = JOINs), <em>POO</em> y <em>Redes</em> (IPs y puertos).</p>
+      </div>
+      <div class="info-card glass sem-badge-red">
+        <span class="eyebrow" style="color:var(--danger)">SEMESTRES V – VI · SERVIDORES Y LINUX</span>
+        <h3>Infraestructura TI y Sistemas Operativos</h3>
+        <p>🔴 <strong>Modo Dios:</strong> <em>Infraestructura TI</em> (virtualización, storage, cloud) y <em>Sistemas Operativos</em> (procesos, memoria, Linux/Bash — base directa de Docker y Airflow).<br>
+           🟡 <strong>Apalancar:</strong> <em>Programación Avanzada</em> (haz todo proyecto con Python/SQL/APIs) y <em>Análisis y Diseño de Sistemas</em>.</p>
+      </div>
+      <div class="info-card glass sem-badge-red">
+        <span class="eyebrow" style="color:var(--danger)">SEMESTRES VII – VIII · BIG DATA, ESTADÍSTICA E IA</span>
+        <h3>El Corazón Teórico de Spark, Kafka y A/B Testing</h3>
+        <p>🔴 <strong>Modo Dios:</strong> <em>Sistemas Distribuidos</em> (particionamiento, replicación y tolerancia a fallos: la raíz pura de Spark, Kafka y Databricks), <em>Probabilidad y Estadística</em> e <em>Inteligencia Artificial</em>.<br>
+           🟡 <strong>Apalancar:</strong> <em>Ingeniería Web</em> (APIs REST/JSON), <em>Calidad de Software</em> (Testing/CI) y <em>Seguridad de la Información</em> (IAM, RBAC, PII).</p>
+      </div>
+      <div class="info-card glass sem-badge-yellow">
+        <span class="eyebrow" style="color:var(--amber)">SEMESTRES IX – X · CORONACIÓN Y TESIS = PORTAFOLIO</span>
+        <h3>BI, Electivas, Tesis Inteligente y Práctica Real</h3>
+        <p>🔴 <strong>Modo Dios:</strong> <em>Inteligencia de Negocios y Minería de Datos</em> + <em>Práctica Profesional</em> (homologada trabajando ya en Datos).<br>
+           🟡 <strong>Jugada Maestra en Investigación I y II:</strong> Haz tu proyecto de grado sobre tu <strong>Capstone Senior Data + AI (P12)</strong>. Y en <em>Electivas CPC I, II, III</em> elige siempre Cloud, Big Data o IA.</p>
+      </div>
+      <div class="info-card glass sem-badge-green">
+        <span class="eyebrow" style="color:var(--emerald)">SEMESTRES I – X · MODO SUPERVIVENCIA EJECUTIVA</span>
+        <h3>Materias Relleno o Generales (Cero Quemar Neuronas)</h3>
+        <p>🟢 <em>Precálculo, Cálculo Diferencial/Integral, Ecuaciones Diferenciales, Física Mecánica y Electromagnética, Geometría, Ingeniería Social</em> y bloque institucional <em>Minuto de Dios</em>. Entregas puntuales y limpias para cuidar el promedio usando el mínimo tiempo viable.</p>
+      </div>
+      <div class="info-card glass">
+        <span class="eyebrow">⚡ COMANDO EN ANTIGRAVITY PARA LA U</span>
+        <h3>Cómo Estudiar Cualquier Materia Conmigo</h3>
+        <p>Guarda el PDF o guía de la materia en <code>04-Universidad-UNIMINUTO/</code> y escríbeme:<br>
+           <code>"clase uniminuto [materia]"</code><br>
+           Jamás te haré la tarea para que quedes ignorante: te la explico desde la raíz, la conectamos con Ingeniería de Datos y la sacas en 5.0 dominando el tema.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🏎️ El Centro de Mando de Alejandro Polo &middot; <span style="color:var(--teal)">SQL Élite &middot; Power BI &middot; Python &middot; dbt/Airflow &middot; Lakehouse &middot; Cloud &amp; AI</span>
+</footer>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'roadmap-alejandro-elite-2026-v1';
+  var saved = { checks: {}, grades: {}, tdahFocus: false };
+  try {
+    var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (raw && typeof raw === 'object') {
+      saved.checks = raw.checks || {};
+      saved.grades = raw.grades || {};
+      saved.tdahFocus = !!raw.tdahFocus;
+    }
+  } catch (e) {}
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  var XP_MAP = {
+    theory: 15,
+    game: 35,
+    bronce: 25,
+    plata: 50,
+    oro: 100,
+    project: 250,
+    cert: 300,
+    boss: 300,
+    speedrun: 200
+  };
+
+  var TAG_LABELS = {
+    theory: ['Paso', 'tag-theory'],
+    game: ['🎮 Juego', 'tag-game'],
+    bronce: ['🟢 Bronce', 'tag-bronce'],
+    plata: ['🔵 Plata', 'tag-plata'],
+    oro: ['🟠 Oro', 'tag-oro'],
+    project: ['🏆 Proyecto Élite', 'tag-project'],
+    cert: ['🏅 Certificación', 'tag-cert'],
+    boss: ['🔴 Examen + Exposición', 'tag-boss'],
+    speedrun: ['⚡ Speedrun 5-3-1', 'tag-speedrun']
+  };
+
+  var phases = Array.from(document.querySelectorAll('#tab-autopista .phase'));
+  var allTasks = [];
+
+  phases.forEach(function(phaseEl) {
+    var pKey = phaseEl.getAttribute('data-phase');
+    var items = phaseEl.querySelectorAll('.phase-body ul li');
+    items.forEach(function(li, idx) {
+      var itemKey = pKey + '-t' + idx;
+      var kind = li.getAttribute('data-kind') || 'theory';
+      var xp = XP_MAP[kind] || 15;
+      var tagMeta = TAG_LABELS[kind] || TAG_LABELS.theory;
+
+      li.classList.add('task-item');
+      li.setAttribute('data-item-key', itemKey);
+
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'task-checkbox';
+      cb.checked = !!saved.checks[itemKey];
+      if (cb.checked) li.classList.add('done');
+
+      var originalHtml = li.innerHTML;
+      li.innerHTML = '';
+      li.appendChild(cb);
+
+      var contentDiv = document.createElement('div');
+      contentDiv.className = 'task-content';
+      contentDiv.innerHTML =
+        '<span class="tag ' + tagMeta[1] + '">' + tagMeta[0] + '</span>' +
+        originalHtml +
+        '<span class="xp-badge">+' + xp + ' XP</span>';
+      li.appendChild(contentDiv);
+
+      li.addEventListener('click', function(e) {
+        if (e.target.tagName === 'A') return;
+        if (e.target !== cb) cb.checked = !cb.checked;
+        saved.checks[itemKey] = cb.checked;
+        li.classList.toggle('done', cb.checked);
+        if (cb.checked) {
+          li.classList.remove('just-done');
+          void li.offsetWidth;
+          li.classList.add('just-done');
+        }
+        persist();
+        refreshDashboard();
+      });
+
+      allTasks.push({ el: li, cb: cb, key: itemKey, kind: kind, xp: xp, phaseEl: phaseEl });
+    });
+  });
+
+  // Grade inputs
+  var gradeInputs = Array.from(document.querySelectorAll('[data-grade-input]'));
+  gradeInputs.forEach(function(inp) {
+    var gKey = inp.getAttribute('data-grade-input');
+    if (saved.grades[gKey] !== undefined && saved.grades[gKey] !== '') {
+      inp.value = saved.grades[gKey];
+    }
+    inp.addEventListener('input', function() {
+      var v = inp.value.trim();
+      if (v === '') {
+        delete saved.grades[gKey];
+      } else {
+        var num = Math.max(0, Math.min(10, parseFloat(v)));
+        if (!isNaN(num)) saved.grades[gKey] = Math.round(num * 10) / 10;
+      }
+      persist();
+      refreshDashboard();
+    });
+  });
+
+  function computeRank(pct) {
+    if (pct >= 90) return '👑 Data & AI Engineer Top 1% (Leyenda)';
+    if (pct >= 70) return '🚀 Arquitecto Cloud & Lakehouse (Rango S)';
+    if (pct >= 45) return '⚙️ Constructor de Pipelines (Rango A)';
+    if (pct >= 25) return '📊 Analista de Trinchera — Listo Mercado (Rango B)';
+    if (pct >= 10) return '🧭 Explorador de Datos (Rango C)';
+    return '🛞 Novato al Volante (Rango D)';
+  }
+
+  function refreshAccordionHeights() {
+    document.querySelectorAll('.phase.is-open .phase-body-wrap').forEach(function(w) {
+      w.style.maxHeight = w.scrollHeight + 40 + 'px';
+    });
+  }
+
+  function applyTdahFocus() {
+    var btn = document.getElementById('btn-tdah-focus');
+    btn.classList.toggle('active-focus', saved.tdahFocus);
+
+    if (!saved.tdahFocus) {
+      phases.forEach(function(p) { p.classList.remove('hidden-by-tdah'); });
+      document.querySelectorAll('.block-banner').forEach(function(b) { b.style.display = ''; });
+      refreshAccordionHeights();
+      return;
+    }
+
+    document.querySelectorAll('.block-banner').forEach(function(b) { b.style.display = 'none'; });
+    var activeFound = false;
+    phases.forEach(function(p) {
+      var done = p.classList.contains('is-completed');
+      if (!done && !activeFound) {
+        activeFound = true;
+        p.classList.remove('hidden-by-tdah');
+        p.classList.add('is-open');
+        var wrap = p.querySelector('.phase-body-wrap');
+        if (wrap) wrap.style.maxHeight = wrap.scrollHeight + 40 + 'px';
+      } else {
+        p.classList.add('hidden-by-tdah');
+      }
+    });
+    if (!activeFound && phases.length) {
+      phases[phases.length - 1].classList.remove('hidden-by-tdah');
+    }
+  }
+
+  function refreshDashboard() {
+    // Per-phase progress
+    phases.forEach(function(p) {
+      var items = p.querySelectorAll('.task-item');
+      var doneCount = Array.from(items).filter(function(i) { return i.classList.contains('done'); }).length;
+      var total = items.length;
+      var mini = p.querySelector('.mini-progress');
+      if (mini) mini.textContent = doneCount + '/' + total;
+      var fill = p.querySelector('.phase-prog-fill');
+      if (fill) fill.style.width = (total ? (doneCount / total * 100) : 0) + '%';
+      p.classList.toggle('is-completed', total > 0 && doneCount === total);
+
+      var pKey = p.getAttribute('data-phase');
+      var badge = p.querySelector('[data-grade-badge="' + pKey + '"]');
+      if (badge) {
+        var g = saved.grades[pKey];
+        badge.classList.remove('passed', 'needs-work');
+        if (g === undefined || g === '') {
+          badge.textContent = 'Sin nota';
+        } else if (g >= 8.5) {
+          badge.textContent = '✅ ' + g.toFixed(1) + '/10';
+          badge.classList.add('passed');
+        } else {
+          badge.textContent = '⚠️ ' + g.toFixed(1) + '/10';
+          badge.classList.add('needs-work');
+        }
+      }
+    });
+
+    // Global metrics
+    var totalTasks = allTasks.length;
+    var doneTasks = 0;
+    var totalXp = 0;
+    var exT = 0, exD = 0, prT = 0, prD = 0, gmT = 0, gmD = 0, ceT = 0, ceD = 0;
+    var b1T = 0, b1D = 0;
+
+    allTasks.forEach(function(t) {
+      var isDone = t.cb.checked;
+      if (isDone) {
+        doneTasks++;
+        totalXp += t.xp;
+      }
+      if (t.phaseEl.getAttribute('data-block') === '1') {
+        b1T++;
+        if (isDone) b1D++;
+      }
+      if (t.kind === 'bronce' || t.kind === 'plata' || t.kind === 'oro' || t.kind === 'boss' || t.kind === 'speedrun') {
+        exT++; if (isDone) exD++;
+      } else if (t.kind === 'project') {
+        prT++; if (isDone) prD++;
+      } else if (t.kind === 'game') {
+        gmT++; if (isDone) gmD++;
+      } else if (t.kind === 'cert') {
+        ceT++; if (isDone) ceD++;
+      }
+    });
+
+    // Bonus XP for passed Boss Grades >= 8.0
+    var gradeVals = Object.keys(saved.grades).map(function(k) { return saved.grades[k]; }).filter(function(v) { return typeof v === 'number' && !isNaN(v); });
+    gradeVals.forEach(function(g) { if (g >= 9.3) totalXp += 50; });
+
+    var gpaText = '— / 10';
+    if (gradeVals.length) {
+      var sumG = gradeVals.reduce(function(a, b) { return a + b; }, 0);
+      gpaText = (sumG / gradeVals.length).toFixed(1) + ' / 10';
+    }
+
+    var pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    var escapePct = b1T ? Math.round((b1D / b1T) * 100) : 0;
+
+    document.getElementById('val-exercise').textContent = exD + '/' + exT;
+    document.getElementById('val-project').textContent = prD + '/' + prT;
+    document.getElementById('val-game').textContent = gmD + '/' + gmT;
+    document.getElementById('val-cert').textContent = ceD + '/' + ceT;
+    document.getElementById('val-gpa').textContent = gpaText;
+
+    document.getElementById('xp-Counter').textContent = totalXp + ' XP';
+    document.getElementById('rank-label').textContent = computeRank(pct);
+
+    var odoEl = document.getElementById('odometer');
+    odoEl.textContent = pct + '%';
+    odoEl.classList.remove('odometer-bump');
+    void odoEl.offsetWidth;
+    odoEl.classList.add('odometer-bump');
+
+    document.getElementById('progress-detail').textContent = doneTasks + ' / ' + totalTasks + ' pasos';
+    var dashLen = 267;
+    document.getElementById('gauge-arc').setAttribute('stroke-dashoffset', String(dashLen - (dashLen * pct / 100)));
+    document.getElementById('gauge-needle').setAttribute('transform', 'rotate(' + (-90 + (pct / 100 * 180)) + ' 100 100)');
+
+    document.getElementById('escape-bar').style.width = escapePct + '%';
+    document.getElementById('escape-caption').textContent =
+      escapePct >= 100
+        ? '🎉 ¡100% Bloque Analista completado! Listo para atacar vacantes Data Analyst y dejar Uber.'
+        : escapePct + '% del Bloque 1 completado rumbo a tu primer empleo como Data Analyst.';
+
+    // Vehicle evolution + movement
+    var car = document.getElementById('route-car');
+    if (car) {
+      car.textContent = pct >= 85 ? '🚀' : (escapePct >= 100 ? '🏎️' : '🚗');
+      var route = document.querySelector('#tab-autopista .route');
+      var routeH = route ? Math.max(40, route.offsetHeight - 100) : 40;
+      car.style.top = Math.max(26, (routeH * (pct / 100))) + 'px';
+    }
+
+    applyTdahFocus();
+  }
+
+  // Accordion
+  document.querySelectorAll('.sign').forEach(function(btn) {
+    var wrap = btn.nextElementSibling;
+    var phaseEl = btn.closest('.phase');
+    function setOpen(open) {
+      phaseEl.classList.toggle('is-open', open);
+      wrap.style.maxHeight = open ? (wrap.scrollHeight + 40 + 'px') : '0px';
+    }
+    setOpen(phaseEl.classList.contains('is-open'));
+    btn.addEventListener('click', function() {
+      setOpen(!phaseEl.classList.contains('is-open'));
+    });
+  });
+
+  window.addEventListener('resize', refreshAccordionHeights);
+
+  // Expand / collapse all
+  var allExpanded = false;
+  document.getElementById('btn-expand-all').addEventListener('click', function() {
+    if (saved.tdahFocus) {
+      saved.tdahFocus = false;
+      persist();
+      applyTdahFocus();
+    }
+    allExpanded = !allExpanded;
+    phases.forEach(function(p) {
+      var wrap = p.querySelector('.phase-body-wrap');
+      p.classList.toggle('is-open', allExpanded);
+      if (wrap) wrap.style.maxHeight = allExpanded ? (wrap.scrollHeight + 40 + 'px') : '0px';
+    });
+  });
+
+  // TDAH Focus toggle
+  document.getElementById('btn-tdah-focus').addEventListener('click', function() {
+    saved.tdahFocus = !saved.tdahFocus;
+    persist();
+    applyTdahFocus();
+    showToast(saved.tdahFocus ? '🎯 Modo Enfoque Láser activado: Solo tu misión actual' : '🛣️ Vista completa de la autopista restaurada');
+  });
+
+  // Tabs
+  document.querySelectorAll('.nav-tab').forEach(function(tabBtn) {
+    tabBtn.addEventListener('click', function() {
+      document.querySelectorAll('.nav-tab').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      tabBtn.classList.add('active');
+      var target = document.getElementById(tabBtn.getAttribute('data-tab'));
+      if (target) target.classList.add('active');
+      setTimeout(refreshAccordionHeights, 50);
+    });
+  });
+
+  // Filter strip
+  document.querySelectorAll('.filter-pill').forEach(function(fBtn) {
+    fBtn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-pill').forEach(function(b) { b.classList.remove('active'); });
+      fBtn.classList.add('active');
+      var filter = fBtn.getAttribute('data-filter');
+      allTasks.forEach(function(t) {
+        var show = true;
+        if (filter === 'pending') show = !t.cb.checked;
+        else if (filter !== 'all') show = (t.kind === filter);
+        t.el.classList.toggle('filtered-out', !show);
+      });
+      refreshAccordionHeights();
+    });
+  });
+
+  // Sprint Timer
+  var timerSeconds = 25 * 60;
+  var initialSeconds = 25 * 60;
+  var timerInterval = null;
+  var timerEl = document.getElementById('timer-display');
+  var toggleBtn = document.getElementById('btn-timer-toggle');
+
+  function renderTimer() {
+    var m = Math.floor(timerSeconds / 60);
+    var s = timerSeconds % 60;
+    timerEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  document.querySelectorAll('[data-mins]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEl.classList.remove('running');
+      toggleBtn.textContent = '▶ Iniciar';
+      initialSeconds = parseInt(b.getAttribute('data-mins'), 10) * 60;
+      timerSeconds = initialSeconds;
+      renderTimer();
+      showToast('⏱️ Sprint configurado a ' + b.getAttribute('data-mins') + ' minutos');
+    });
+  });
+
+  toggleBtn.addEventListener('click', function() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEl.classList.remove('running');
+      toggleBtn.textContent = '▶ Reanudar';
+    } else {
+      timerEl.classList.add('running');
+      toggleBtn.textContent = '⏸ Pausar';
+      timerInterval = setInterval(function() {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerEl.classList.remove('running');
+          toggleBtn.textContent = '▶ Iniciar';
+          showToast('🔥 ¡SPRINT COMPLETADO CRACK! Levántate 3 min, toma agua y reclama tu avance.');
+        }
+      }, 1000);
+    }
+  });
+
+  document.getElementById('btn-timer-reset').addEventListener('click', function() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerEl.classList.remove('running');
+    toggleBtn.textContent = '▶ Iniciar';
+    timerSeconds = initialSeconds;
+    renderTimer();
+  });
+
+  // Toast
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('error', !!isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  // Export / Import
+  document.getElementById('btn-export').addEventListener('click', function() {
+    try {
+      var payload = { version: 'elite-2026-v1', savedAt: new Date().toISOString(), data: saved };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'progreso-alejandro-elite-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('✅ Progreso y calificaciones exportados');
+    } catch (err) {
+      showToast('❌ Error al exportar', true);
+    }
+  });
+
+  var importInput = document.getElementById('import-file');
+  document.getElementById('btn-import').addEventListener('click', function() { importInput.click(); });
+  importInput.addEventListener('change', function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        var parsed = JSON.parse(evt.target.result);
+        var incoming = parsed && parsed.data ? parsed.data : parsed;
+        if (!incoming || typeof incoming !== 'object') throw new Error('inválido');
+        saved.checks = incoming.checks || {};
+        saved.grades = incoming.grades || {};
+        saved.tdahFocus = !!incoming.tdahFocus;
+        persist();
+        allTasks.forEach(function(t) {
+          t.cb.checked = !!saved.checks[t.key];
+          t.el.classList.toggle('done', t.cb.checked);
+        });
+        gradeInputs.forEach(function(inp) {
+          var gKey = inp.getAttribute('data-grade-input');
+          inp.value = saved.grades[gKey] !== undefined ? saved.grades[gKey] : '';
+        });
+        refreshDashboard();
+        showToast('✅ Progreso restaurado con éxito');
+      } catch (err) {
+        showToast('❌ Archivo JSON inválido', true);
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  refreshDashboard();
+  setTimeout(refreshDashboard, 120);
+})();
+</script>
+</body>
+</html>

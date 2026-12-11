@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu ruta a Data Engineer — Alejandro Polo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --asphalt: #0e1013;
+    --asphalt-2: #181b21;
+    --asphalt-3: #22262e;
+    --lane: #eee9db;
+    --muted: #8b93a4;
+    --amber: #f2a93b;
+    --amber-dim: #8a642a;
+    --teal: #3fc1b0;
+    --danger: #e2574c;
+    --line: linear-gradient(180deg, var(--amber), var(--teal));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--asphalt);
+    color: var(--lane);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--teal); }
+  h1, h2, h3 { font-family: 'Oswald', sans-serif; letter-spacing: .02em; }
+  strong { color: #fff; }
+  code { background: var(--asphalt-3); padding: .2em .4em; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: .85em; color: #ffb27a; }
+
+  /* HERO & GAUGES */
+  .hero {
+    position: relative;
+    padding: 60px 20px 40px;
+    text-align: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, rgba(242,169,59,0.12), transparent 60%),
+                radial-gradient(circle at 20% 100%, rgba(63,193,176,0.08), transparent 50%);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .4;
+    background-image: repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,255,255,0.03) 38px 40px);
+    background-size: 200px 100%;
+    animation: heroDrift 7s linear infinite;
+  }
+  @keyframes heroDrift { from { background-position: 0 0; } to { background-position: -200px 0; } }
+
+  .hero .kicker {
+    font-family: 'JetBrains Mono', monospace; color: var(--teal); font-size: .76rem; letter-spacing: .2em; text-transform: uppercase; animation: fadeDown .6s ease both;
+  }
+  .hero h1 { font-size: clamp(2rem, 5.5vw, 3.5rem); margin: .2em 0 .15em; color: #fff; animation: fadeDown .7s ease both .05s; }
+  .hero h1 .accent { color: var(--amber); animation: accentGlow 3s ease-in-out infinite; }
+  @keyframes accentGlow { 0%,100% { text-shadow: 0 0 0 rgba(242,169,59,0); } 50% { text-shadow: 0 0 18px rgba(242,169,59,.55); } }
+  .hero p.sub { color: var(--muted); max-width: 600px; margin: 0 auto 30px; font-size: 1rem; animation: fadeDown .8s ease both .1s; }
+
+  @keyframes fadeDown { from {opacity:0; transform:translateY(-10px);} to {opacity:1; transform:translateY(0);} }
+
+  .dashboard-top {
+    display: flex; flex-direction: column; align-items: center; gap: 30px; animation: fadeDown .9s ease both .15s;
+    max-width: 800px; margin: 0 auto;
+  }
+  
+  .gauge-wrap { display: flex; align-items: center; gap: 26px; }
+  .gauge { position: relative; width: 190px; height: 110px; }
+  .gauge svg { width: 100%; height: 100%; overflow: visible; }
+  .gauge-pct {
+    position: absolute; left: 0; right: 0; bottom: 2px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; color: var(--amber); line-height: 1;
+  }
+  .gauge-pct small { display: block; font-family: 'Inter', sans-serif; font-weight: 600; font-size: .65rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+  .odometer-bump { display: inline-block; animation: bumpScale .35s ease; }
+  @keyframes bumpScale { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  
+  /* Metrics Dashboard */
+  .metrics-grid { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; width: 100%; }
+  .metric-card {
+    background: var(--asphalt-2); border: 1px solid #2c313a; border-radius: 12px; padding: 12px 18px;
+    display: flex; align-items: center; gap: 12px; min-width: 160px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: transform 0.2s, border-color 0.2s;
+  }
+  .metric-card:hover { transform: translateY(-3px); border-color: #3a4150; }
+  .metric-icon { font-size: 1.6rem; background: rgba(255,255,255,0.05); border-radius: 8px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; animation: iconFloat 3.2s ease-in-out infinite; }
+  .metric-card:nth-child(2) .metric-icon { animation-delay: .4s; }
+  .metric-card:nth-child(3) .metric-icon { animation-delay: .8s; }
+  @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .metric-info { display: flex; flex-direction: column; text-align: left; }
+  .metric-title { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-family: 'JetBrains Mono', monospace; }
+  .metric-val { font-size: 1.2rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace; }
+
+  /* ROUTE & PHASES */
+  .route { max-width: 800px; margin: 0 auto; padding: 44px 16px 100px; position: relative; }
+  .route-line { position: absolute; left: 34px; top: 0; bottom: 74px; width: 26px; pointer-events: none; }
+  .route-line svg { width: 100%; height: 100%; }
+  #flow-dash { animation: dashFlow 0.9s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -18; } }
+  #flow-arrow { animation: arrowPulse 1.4s ease-in-out infinite; }
+  @keyframes arrowPulse { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+
+  .route-car {
+    position: absolute; left: 22px; top: 0; font-size: 1.4rem; line-height: 1;
+    transform: translate(-50%,-50%) rotate(90deg); transition: top .6s cubic-bezier(.4,0,.2,1);
+    filter: drop-shadow(0 0 8px rgba(242,169,59,.8)); z-index: 3;
+    animation: carIdle 1.6s ease-in-out infinite;
+  }
+  @keyframes carIdle {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(242,169,59,.8)); transform: translate(-50%,-50%) rotate(90deg) translateX(0); }
+    50% { filter: drop-shadow(0 0 14px rgba(242,169,59,1)); transform: translate(-50%,-50%) rotate(90deg) translateX(2px); }
+  }
+
+  .phase {
+    margin-left: 64px; margin-bottom: 24px; position: relative;
+    background: var(--asphalt-2); border: 1px solid #2c313a; border-radius: 14px;
+    transition: all .3s cubic-bezier(.4,0,.2,1); box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+  .phase.reveal { opacity: 0; transform: translateY(28px); }
+  .phase.reveal.visible { opacity: 1; transform: translateY(0); transition: opacity .7s cubic-bezier(.4,0,.2,1), transform .7s cubic-bezier(.4,0,.2,1); }
+  .phase:hover { border-color: #3f4757; }
+  .phase.is-open { border-color: rgba(242,169,59,0.3); box-shadow: 0 8px 25px rgba(0,0,0,0.25); }
+  .phase::before {
+    content: ""; position: absolute; left: -44px; top: 28px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--asphalt); border: 3px solid var(--amber-dim); z-index: 2; transition: all 0.3s;
+  }
+  .phase.is-open::before { background: var(--amber); border-color: var(--amber); box-shadow: 0 0 0 6px rgba(242,169,59,0.15); }
+  .phase.is-completed::before { background: var(--teal); border-color: var(--teal); }
+  @keyframes completeFlash {
+    0% { box-shadow: 0 0 0 0 rgba(63,193,176,0.55); }
+    70% { box-shadow: 0 0 0 22px rgba(63,193,176,0); }
+    100% { box-shadow: 0 0 0 0 rgba(63,193,176,0); }
+  }
+  .phase.is-completed { animation: completeFlash 1s ease-out; }
+
+  .sign {
+    all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+    display: flex; align-items: center; gap: 16px; padding: 20px; user-select: none;
+  }
+  .exitnum {
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1.1rem; color: var(--asphalt);
+    background: var(--amber); border-radius: 10px; min-width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .3s ease;
+  }
+  .phase.is-open .exitnum { transform: scale(1.05); }
+  .phase.is-completed .exitnum { background: var(--teal); color: #fff; }
+  .exitnum.icon { font-size: 1.3rem; background: var(--teal); color:#fff; }
+  .sign:hover .exitnum { transform: scale(1.08) rotate(-3deg); }
+  
+  .sign-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: .7rem; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .phase-name { font-family: 'Oswald', sans-serif; font-size: 1.2rem; color: #fff; line-height: 1.2; }
+  
+  /* Phase Progress Bar in Header */
+  .phase-prog-wrap { height: 4px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-top: 6px; overflow: hidden; width: 100%; max-width: 200px; }
+  .phase-prog-fill {
+    height: 100%; width: 0%; transition: width 0.5s ease;
+    background: linear-gradient(90deg, var(--teal) 0%, #8fe9db 50%, var(--teal) 100%);
+    background-size: 220% 100%;
+    animation: shimmerMove 2.6s linear infinite;
+  }
+  @keyframes shimmerMove { 0% { background-position: 220% 0; } 100% { background-position: -220% 0; } }
+  
+  .phase-meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .mini-progress { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: var(--teal); text-align: right; font-weight: 600; }
+  .chevron { color: var(--muted); transition: transform .3s ease; font-size: 1.2rem; }
+  .phase.is-open .chevron { transform: rotate(180deg); color: var(--amber); }
+
+  .phase-body-wrap { max-height: 0; overflow: hidden; transition: max-height .4s cubic-bezier(.4,0,.2,1); }
+  .phase-body { padding: 4px 20px 24px 20px; border-top: 1px solid rgba(255,255,255,0.05); color: #d7d3c6; font-size: .98rem; }
+
+  /* Prerequisite callout */
+  .prereq {
+    background: rgba(226,87,76,0.08); border-left: 4px solid var(--danger); border-radius: 10px;
+    padding: 12px 16px; margin: 16px 0 18px; font-size: .9rem; color: #d7d3c6;
+  }
+  .prereq strong { color: var(--danger); }
+  
+  /* Task Items & Custom Checkboxes */
+  .phase-body ul { list-style: none; padding: 0; margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+  .task-item {
+    display: flex; gap: 14px; padding: 14px 16px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.03);
+    border-radius: 10px; cursor: pointer; transition: all 0.25s cubic-bezier(.4,0,.2,1); align-items: flex-start;
+  }
+  .task-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); transform: translateX(4px); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .task-item.done { background: rgba(63,193,176,0.04); border-color: rgba(63,193,176,0.15); }
+  .task-item.just-done { animation: doneSweep .6s ease; }
+  @keyframes doneSweep {
+    0% { background: rgba(63,193,176,0.28); }
+    100% { background: rgba(63,193,176,0.04); }
+  }
+  
+  .task-checkbox {
+    appearance: none; -webkit-appearance: none; width: 22px; height: 22px; border: 2px solid #4a5160;
+    border-radius: 6px; margin: 0; cursor: pointer; position: relative; transition: all 0.3s;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .task-item:hover .task-checkbox { border-color: var(--amber); }
+  .task-checkbox:checked { background: var(--teal); border-color: var(--teal); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  .task-checkbox:checked::after {
+    content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid #0e1013; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  @keyframes popIn { 0% {transform: scale(0.8);} 50% {transform: scale(1.1);} 100% {transform: scale(1);} }
+
+  .task-content { flex: 1; transition: 0.3s; line-height: 1.5; font-size: .95rem; }
+  .task-item.done .task-content { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(63,193,176,0.5); }
+  
+  /* Smart Tags */
+  .tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 6px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-right: 10px; display: inline-block; vertical-align: text-bottom; margin-bottom: 2px; }
+  .tag-theory { background: #2a303c; color: #a9b1c2; }
+  .tag-project { background: rgba(242, 169, 59, 0.15); color: #f2a93b; border: 1px solid rgba(242,169,59,0.3); }
+  .tag-exercise { background: rgba(63, 193, 176, 0.15); color: #3fc1b0; border: 1px solid rgba(63,193,176,0.3); }
+  .tag-cert { background: rgba(226, 87, 76, 0.15); color: #e2574c; border: 1px solid rgba(226,87,76,0.3); }
+
+  .phase-body hr { border: none; border-top: 1px dashed #333844; margin: 24px 0; }
+  .milestone, .golden-rule { border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-size: .92rem; }
+  .milestone { background: rgba(242,169,59,0.1); border-left: 4px solid var(--amber); color: #fff; }
+  .golden-rule { background: rgba(63, 193, 176, 0.1); border-left: 4px solid var(--teal); color: #fff; }
+  .golden-rule strong, .milestone strong { color: var(--teal); }
+  .milestone strong { color: var(--amber); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 16px 60px; font-family: 'JetBrains Mono', monospace; }
+  footer .accent { color: var(--teal); }
+
+  /* Export / Import toolbar */
+  .toolbar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .tool-btn {
+    background: var(--asphalt-3); border: 1px solid #2c313a; color: var(--lane);
+    font-family: 'JetBrains Mono', monospace; font-size: .72rem; letter-spacing: .03em;
+    padding: 9px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 7px;
+    transition: all .25s ease;
+  }
+  .tool-btn:hover { border-color: var(--amber); color: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--asphalt-3); border: 1px solid var(--teal); color: #fff; padding: 12px 20px;
+    border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: .82rem; z-index: 50;
+    opacity: 0; pointer-events: none; transition: all .3s ease; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.error { border-color: var(--danger); }
+
+  .route.secondary { margin-top: 10px; }
+  .route.secondary .phase { margin-left: 24px; }
+  .route.secondary .phase::before { display: none; }
+
+  .section-divider { max-width: 800px; margin: 10px auto 0; padding: 0 16px; text-align: center; }
+  .section-divider .kicker { color: var(--amber); }
+  .section-divider h2 { font-family: 'Oswald', sans-serif; color: #fff; font-size: clamp(1.4rem, 4vw, 2rem); margin: .3em 0; }
+  .section-divider p { color: var(--muted); max-width: 600px; margin: 0 auto 10px; font-size: .95rem; }
+
+  @media (max-width:600px) {
+    .phase { margin-left: 44px; }
+    .phase::before { left: -32px; width: 14px; height: 14px; top: 32px; }
+    .route-line { left: 24px; }
+    .route-car { left: 24px; font-size: 1.2rem; }
+    .gauge-wrap { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="kicker">Data Engineering &middot; Logística y Movilidad</div>
+  <h1>Tu ruta hacia <span class="accent">Data Engineer</span></h1>
+  <p class="sub">El centro de mando de Alejandro Polo. Selecciona cada paso, ejercicio y proyecto superado. Tu progreso se guarda automáticamente.</p>
+  
+  <div class="dashboard-top">
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon">🧩</div>
+        <div class="metric-info"><span class="metric-title">Ejercicios</span><span class="metric-val" id="val-exercise">0/0</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🏆</div>
+        <div class="metric-info"><span class="metric-title">Proyectos</span><span class="metric-val" id="val-project">0/0</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon">🏅</div>
+        <div class="metric-info"><span class="metric-title">Certificaciones</span><span class="metric-val" id="val-cert">0/0</span></div>
+      </div>
+    </div>
+    
+    <div class="gauge-wrap">
+      <div class="gauge">
+        <svg viewBox="0 0 200 110">
+          <path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="#22262e" stroke-width="16" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3fc1b0"/>
+              <stop offset="100%" stop-color="#f2a93b"/>
+            </linearGradient>
+          </defs>
+          <line id="gauge-needle" x1="100" y1="100" x2="100" y2="25" stroke="#eee9db" stroke-width="3" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+          <circle cx="100" cy="100" r="8" fill="#eee9db"/>
+        </svg>
+        <div class="gauge-pct"><span id="odometer">0%</span><small id="progress-detail">0 / 0</small></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="tool-btn" id="btn-export" type="button">💾 Exportar progreso</button>
+      <button class="tool-btn" id="btn-import" type="button">📂 Importar progreso</button>
+      <input type="file" id="import-file" accept="application/json" style="display:none">
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="route">
+  <div class="route-line" aria-hidden="true">
+    <svg preserveAspectRatio="none" viewBox="0 0 26 100">
+      <defs>
+        <pattern id="arrowline" width="26" height="34" patternUnits="userSpaceOnUse">
+          <line id="flow-dash" x1="13" y1="0" x2="13" y2="34" stroke="#f2a93b" stroke-width="2" stroke-dasharray="3 6" opacity="0.45"/>
+          <path id="flow-arrow" d="M6 22 L13 30 L20 22" fill="none" stroke="#3fc1b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="26" height="100%" fill="url(#arrowline)"/>
+    </svg>
+  </div>
+  <div class="route-car" id="route-car">&#128663;</div>
+
+  <!-- PHASE 0 -->
+  <div class="phase is-open" data-idx="0">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#9888;</span>
+      <span class="sign-text">
+        <span class="eyebrow">ANTES DE ARRANCAR</span>
+        <span class="phase-name">Reglas de ruta y Cimientos</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="golden-rule">
+          <p><strong>LA REGLA DE ORO (El Test de la Hoja en Blanco):</strong><br>
+          No pases a la siguiente tecnología si no puedes explicarle el concepto principal a alguien usando solo un lápiz y papel, sin usar jerga técnica. Si puedes dibujar cómo se relacionan los datos con cuadritos y flechas, estás listo para el código.</p>
+        </div>
+        <p><strong>LOS CIMIENTOS OCULTOS (Tu ventaja de Ing. de Sistemas):</strong></p>
+        <ul>
+          <li><strong>Antes de SQL:</strong> Domina el Modelado Relacional y la Normalización (1NF a 3NF).</li>
+          <li><strong>Antes de Power BI:</strong> Domina el Modelado Dimensional (Esquema Estrella).</li>
+          <li><strong>Antes de Python:</strong> Domina la Lógica de programación (algoritmos, pseudocódigo).</li>
+          <li><strong>Antes de Cloud:</strong> Entiende Comandos de Terminal (Linux/Bash) y Redes Básicas.</li>
+          <li><strong>Antes de IA:</strong> Repasa Estadística y Probabilidad.</li>
+        </ul>
+        <hr>
+        <ul>
+          <li>Estrategia: Data Analyst temprano (después de Fase 4) para entrar al mercado laboral rápido.</li>
+          <li>Nicho: Datos de logística, movilidad y flotas de transporte.</li>
+          <li>Inglés técnico: Cambiar el idioma de DBeaver, VS Code, OS y celular a inglés desde HOY.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase" data-idx="1">
+    <button class="sign" type="button">
+      <span class='exitnum'>0</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 0 &middot; SEMANAS 1–2</span>
+        <span class="phase-name">Preparación y entorno base</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Ninguno técnico — es el punto de partida. Solo necesitas manejo básico de tu sistema operativo (crear carpetas, instalar programas).</div>
+        <p><strong>Objetivo:</strong> Tener el entorno técnico listo y el perfil profesional activo desde el día 1.</p>
+        <ul>
+          <li>Día 1: GitHub profesional con 2FA, foto, bio y link a LinkedIn</li>
+          <li>Día 2: Git: init, add, commit, push, pull, log con repositorio de práctica</li>
+          <li>Día 4: PostgreSQL + DBeaver, primera base de datos, consultas simples</li>
+          <li>Día 5: Python 3.12, entorno virtual, extensiones VS Code</li>
+          <li>Día 6: Power BI Desktop instalado, tour de la interfaz</li>
+          <li>Estructura del portafolio profesional en GitHub y README sólido</li>
+          <li>Proyecto: Portafolio profesional desplegado en GitHub Pages</li>
+          <li>Proyecto: CV interactivo en HTML</li>
+          <li>Fácil: (1) Pseudocódigo para el promedio de 5 números. (2) Llave primaria vs foránea.</li>
+          <li>Normal: (4) Diagrama ER de un sistema de pedidos. (5) Normaliza una tabla hasta 3FN.</li>
+          <li>Difícil: (7) Modelo ER de tu futura empresa de flotas (vehículos, conductores, mantenimientos).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase" data-idx="2">
+    <button class="sign" type="button">
+      <span class='exitnum'>1</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 1 &middot; SEMANAS 3–6</span>
+        <span class="phase-name">Excel para análisis de negocio</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Entorno de la Fase 1 listo. Funciones básicas de Excel (SUMA, PROMEDIO, referencias relativas y absolutas).</div>
+        <ul>
+          <li>Tablas estructuradas, SI y SI.CONJUNTO con casos reales</li>
+          <li>SUMAR.SI.CONJUNTO, PROMEDIO.SI.CONJUNTO</li>
+          <li>Migración completa de BUSCARV a BUSCARX</li>
+          <li>Tablas dinámicas desde cero y segmentadores interactivos</li>
+          <li>Funciones de matriz dinámica: FILTER, UNIQUE, SORT y LET (el complemento moderno a BUSCARX)</li>
+          <li>Proyecto: Dashboard ejecutivo de ventas con tablas dinámicas y KPIs</li>
+          <li>Fácil: (1) SUMAR.SI para una categoría. (2) Formato condicional bajo meta.</li>
+          <li>Normal: (4) XLOOKUP + IFS para clasificar clientes. (5) SUMAR.SI.CONJUNTO 3 criterios.</li>
+          <li>Normal: (6) FILTER + UNIQUE para lista de clientes sin duplicados que cumplan una condición.</li>
+          <li>Difícil: (7) Fórmula anidada BUSCARX + SI para comisiones variables complejas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase" data-idx="3">
+    <button class="sign" type="button">
+      <span class='exitnum'>2</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 2 &middot; SEMANAS 7–8</span>
+        <span class="phase-name">Power Query y mentalidad ETL</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Excel dinámico (Fase 2). Entender qué es una tabla estructurada y un archivo CSV.</div>
+        <ul>
+          <li>Conectar CSV, Excel, carpetas y APIs web en Power Query</li>
+          <li>Limpieza: Tipos de dato, reemplazar errores, Unpivot</li>
+          <li>Merge (JOIN) vs Append (Apilar) y parámetros de consulta</li>
+          <li>Proyecto: Pipeline ETL automatizado desde múltiples archivos de carpeta</li>
+          <li>Fácil: (1) Importar CSV y corregir tipos. (2) Filtrar nulos en columna clave.</li>
+          <li>Normal: (4) Merge de dos tablas por llave común. (6) Reemplazar nulos con M.</li>
+          <li>Difícil: (7) Automatizar lectura+append de todos los archivos de una carpeta.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase" data-idx="4">
+    <button class="sign" type="button">
+      <span class='exitnum'>3</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 3 &middot; SEMANAS 9–13</span>
+        <span class="phase-name">Power BI y DAX profesional</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Power Query dominado (Fase 3) y el Modelado Dimensional (Esquema Estrella) de la Fase 0.</div>
+        <ul>
+          <li>Modelado: Esquema estrella, hechos vs dimensiones, relaciones</li>
+          <li>DAX Base: CALCULATE, FILTER, ALL, iteradores (SUMX)</li>
+          <li>Time Intelligence y creación de tabla de fechas robusta</li>
+          <li>Seguridad: Row Level Security (RLS) y publicación en Service</li>
+          <li>Proyecto: 1. Dashboard de operaciones de soporte/BPO (SLA, CSAT, Tickets)</li>
+          <li>Proyecto: 2. Analizador de rentabilidad de turnos (zonas, combustible, ganancias)</li>
+          <li>Fácil: (1) Medida "Total Ventas" y "Clientes Únicos" (DISTINCTCOUNT).</li>
+          <li>Normal: (4) Medida YoY con CALCULATE y SAMEPERIODLASTYEAR.</li>
+          <li>Difícil: (9) Configurar RLS para que cada vendedor/conductor vea solo sus datos.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase" data-idx="5">
+    <button class="sign" type="button">
+      <span class='exitnum'>4</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 4 &middot; SEMANAS 14–19</span>
+        <span class="phase-name">SQL de élite</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Modelado Relacional y Normalización (Fase 0). Ayuda haber pasado por Power BI (Fase 4) para entender agregaciones.</div>
+        <div class="milestone"><strong>&#128678; PUNTO DE DECISIÓN:</strong> Al terminar esta fase, tu perfil de Data Analyst está listo para buscar empleo formal, mientras continúas el resto de la ruta.</div>
+        <ul>
+          <li>Consultas base, GROUP BY, HAVING, funciones de agregación</li>
+          <li>Dominio total de JOINs (INNER, LEFT, FULL, CROSS)</li>
+          <li>CTEs (WITH) y subqueries para queries limpias</li>
+          <li>Window Functions (ROW_NUMBER, RANK, LEAD, LAG, PARTITION BY)</li>
+          <li>Optimización: EXPLAIN, índices y evitar el SELECT *</li>
+          <li>Fácil: (1) SELECT + WHERE. (2) GROUP BY + COUNT de pedidos.</li>
+          <li>Normal: (4) LEFT JOIN + HAVING para clientes con +N pedidos. (6) CTE resumen.</li>
+          <li>Difícil: (7) CTE + ROW_NUMBER() para el top 3 de productos/rutas por categoría.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="phase" data-idx="6">
+    <button class="sign" type="button">
+      <span class='exitnum'>5</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 5 &middot; SEMANAS 20–24</span>
+        <span class="phase-name">Estadística aplicada y A/B Testing</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Álgebra básica de bachillerato. SQL sólido (Fase 5) para poder extraer los datos que vas a analizar.</div>
+        <ul>
+          <li>Descriptiva: Media, mediana, varianza, percentiles y outliers</li>
+          <li>Probabilidad, distribución normal (z-score) y Tipos de error</li>
+          <li>Regresión lineal y múltiple aplicada a negocio</li>
+          <li>Diseño de A/B testing (p-value, intervalos de confianza)</li>
+          <li>Fácil: (1) Calcular varianza y media de un dataset. (2) Histograma.</li>
+          <li>Normal: (4) Interpretar p-value de prueba t. (6) Ajustar regresión lineal simple.</li>
+          <li>Difícil: (7) Diseñar A/B test completo para cambio de tarifa dinámica.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 7 -->
+  <div class="phase" data-idx="7">
+    <button class="sign" type="button">
+      <span class='exitnum'>6</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 6 &middot; SEMANAS 25–34</span>
+        <span class="phase-name">Python para datos</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Lógica de programación / pseudocódigo (Fase 0). SQL sólido (Fase 5) para entender qué está replicando pandas.</div>
+        <ul>
+          <li>Python Core: Estructuras, comprehensions, try/except, lectura I/O</li>
+          <li>Pandas y NumPy: groupby, merge, pivot_table, vectorización</li>
+          <li>APIs: requests, parsear JSON a DataFrame, web scraping ético</li>
+          <li>Persistencia: SQLAlchemy para escribir DataFrames a PostgreSQL</li>
+          <li>Proyecto: 3. Predictor de tarifa dinámica por zona/hora en Bello-Medellín</li>
+          <li>Proyecto: 5. Comparador de rutas por costo real (API mapas + lógica de desgaste)</li>
+          <li>Fácil: (1) Función de limpieza string. (2) Filtrar DataFrame pandas.</li>
+          <li>Normal: (4) Groupby + agg complejo. (6) Función try/except que consuma API.</li>
+          <li>Difícil: (7) Script automatizado que consuma API paginada y guarde en SQL.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 8 -->
+  <div class="phase" data-idx="8">
+    <button class="sign" type="button">
+      <span class='exitnum'>7</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 7 &middot; SEMANAS 35–44</span>
+        <span class="phase-name">Ingeniería de datos moderna (dbt & Airflow)</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Python (Fase 7) y SQL avanzado (Fase 5). Nociones de terminal/Linux (Fase 0).</div>
+        <ul>
+          <li>Docker: Imágenes, contenedores, docker-compose</li>
+          <li>Airflow: DAGs, orquestación, idempotencia, retries</li>
+          <li>dbt: Modelos (staging, marts), tests de calidad y documentación</li>
+          <li>Arquitectura Medallion: Bronze (Raw), Silver (Clean), Gold (Curated)</li>
+          <li>Proyecto: 4. Pipeline de mantenimiento predictivo de flota (Ingesta -> Bronze -> Silver -> Gold)</li>
+          <li>Fácil: (1) Dockerfile para script Python. (3) Modelo dbt simple (select/rename).</li>
+          <li>Normal: (4) Tests dbt not_null/unique. (5) DAG Airflow con 2 tareas.</li>
+          <li>Difícil: (7) DAG con arquitectura medallion completa automatizada.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 9 -->
+  <div class="phase" data-idx="9">
+    <button class="sign" type="button">
+      <span class='exitnum'>8</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 8 &middot; SEMANAS 45–52</span>
+        <span class="phase-name">Cloud, DataOps y Databricks</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Terminal/Bash y redes básicas (Fase 0). Python y SQL sólidos (Fases 5 y 7).</div>
+        <ul>
+          <li>Fundamentos Cloud: IAM, Storage (S3 / Azure Blob), Networking</li>
+          <li>Infraestructura como código: Terraform básico</li>
+          <li>Azure / AWS: Data Factory, Synapse, Glue, Athena</li>
+          <li>Databricks: Lakehouse, Delta Lake (Time travel), Clusters</li>
+          <li>Fácil: (1) Subir archivo a S3/Blob. (2) IAM policy básica.</li>
+          <li>Normal: (4) Pipeline Data Factory copia datos. (6) Consulta lake con Athena.</li>
+          <li>Difícil: (7) Desplegar storage account y permisos usando Terraform.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 10 -->
+  <div class="phase" data-idx="10">
+    <button class="sign" type="button">
+      <span class='exitnum'>9</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 9 &middot; SEMANAS 53–58</span>
+        <span class="phase-name">Streaming y Gobernanza</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Arquitectura Medallion y pipelines batch dominados (Fase 8).</div>
+        <ul>
+          <li>Streaming: Kafka (topics, producers, consumers) vs Batch</li>
+          <li>Gobernanza: Data contracts, GDPR, Catálogo de datos</li>
+          <li>Observabilidad: Great Expectations, alertas de linaje y calidad</li>
+          <li>Fácil: (1) Diferencia Batch vs Streaming. (3) 3 Reglas de calidad tabla clientes.</li>
+          <li>Normal: (4) Test Great Expectations. (5) Topic Kafka para GPS en tiempo real.</li>
+          <li>Difícil: (8) Sistema que alerte a Slack si la calidad de datos cae.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 11 -->
+  <div class="phase" data-idx="11">
+    <button class="sign" type="button">
+      <span class='exitnum'>10</span>
+      <span class="sign-text">
+        <span class="eyebrow">SALIDA 10 &middot; SEMANAS 59+</span>
+        <span class="phase-name">Proyecto Senior e IA Aplicada</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Python sólido (Fase 7), SQL (Fase 5) y consumo de APIs (Fase 7).</div>
+        <ul>
+          <li>Fundamentos IA: LLM APIs, Text-to-SQL, RAG (Retrieval-Augmented Gen)</li>
+          <li>Proyecto: Capstone Empresarial Data + IA + Cloud (Desplegado)</li>
+          <li>Fácil: (1) Prompt Text-to-SQL. (3) App Streamlit visualizando CSV.</li>
+          <li>Normal: (5) Pipeline RAG simple sobre documentación técnica propia.</li>
+          <li>Difícil: (7) Agente de IA que elija herramienta (SQL o Python) según pregunta del gerente.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 11.5 SENIOR -->
+  <div class="phase" data-idx="11.5">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#128736;</span>
+      <span class="sign-text">
+        <span class="eyebrow">EL TOQUE SENIOR (Cero Competencia)</span>
+        <span class="phase-name">CI/CD, FinOps y Metodología</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Git básico (Fase 1) y al menos un proyecto real con código en producción (cualquier proyecto de Python o SQL ya construido).</div>
+        <div class="milestone"><strong>&#11088; DIFERENCIADOR:</strong> Saber programar te hace junior. Saber desplegar automáticamente y ahorrar dinero te hace Senior.</div>
+        <ul>
+          <li>CI/CD (DevOps): Configurar GitHub Actions (.yml) para tests automáticos al hacer push.</li>
+          <li>Control de versiones avanzado: Gitflow, revisión de Pull Requests (PRs).</li>
+          <li>Cloud FinOps: Entender facturación (Cómputo vs Almacenamiento), ventajas de Parquet, crear alertas de presupuesto.</li>
+          <li>Metodología Agile: Sprints, Jira/Trello, traducir problemas técnicos a "ROI".</li>
+          <li>Fácil: (1) Explicar diferencia de costo entre consultar CSV vs Parquet en nube.</li>
+          <li>Normal: (2) Crear GitHub Action que ejecute linter de Python en cada commit.</li>
+          <li>Difícil: (3) Estimar/documentar el costo mensual en AWS de la arquitectura de tu empresa de flotas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 12 CERTS -->
+  <div class="phase" data-idx="12">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#127917;</span>
+      <span class="sign-text">
+        <span class="eyebrow">PEAJES OFICIALES</span>
+        <span class="phase-name">Certificaciones de Industria</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Cada certificación requiere haber completado su fase asociada (se indica junto a cada una).</div>
+        <p><strong>Nota:</strong> Estas son las certificaciones técnicas que debes perseguir (las de tu roadmap, independientes de tu título del SENA o UNIMINUTO).</p>
+        <ul>
+          <li>Microsoft PL-300 — Power BI Data Analyst Associate (Después de Fase 3)</li>
+          <li>Microsoft DP-900 — Azure Data Fundamentals (En cualquier momento inicial)</li>
+          <li>AWS Certified Data Engineer – Associate (Después de Fase 8)</li>
+          <li>Databricks Certified Data Engineer Associate (Después de módulo Databricks)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+  <!-- PHASE 13 PROYECTOS -->
+  <div class="phase" data-idx="13">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#9981;</span>
+      <span class="sign-text">
+        <span class="eyebrow">ESTACIÓN DE SERVICIO</span>
+        <span class="phase-name">Proyectos de Portafolio</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Haber completado la fase técnica que sostiene cada proyecto (Power BI para los dashboards, Python + SQL para los predictores, dbt/Airflow para el pipeline de flota).</div>
+        <p><strong>Estrategia de Nicho (Doble Ventaja) + Diversificación:</strong><br>
+        Usa tu experiencia BPO/Soporte y tu conocimiento en la calle/vehículos como tu ventaja diferencial — son proyectos que casi nadie más puede replicar. Pero no te quedes solo ahí: suma 1-2 proyectos en un nicho totalmente distinto para probar que tu técnica no depende de un solo sector. Calidad sobre cantidad: 6-7 proyectos sólidos ganan más que 12 mediocres.</p>
+        <ul>
+          <li>Proyecto: Dashboard de BPO (SLA, CSAT, AHT) publicado con datos reales/simulados de un CRM.</li>
+          <li>Proyecto: Analizador de rentabilidad de turnos en plataformas (Uber/DiDi) por zona y horario.</li>
+          <li>Proyecto: Pipeline de mantenimiento predictivo de flota usando arquitectura Medallion.</li>
+          <li>Proyecto: Predictor de tarifa dinámica en Bello-Medellín con API de mapas.</li>
+          <li>Proyecto (otro nicho): Análisis RFM y cohortes de retención de clientes para un e-commerce/retail (dataset público) — mismas habilidades de SQL/Power BI, dominio distinto.</li>
+          <li>Proyecto (otro nicho): Modelo de clasificación de churn o riesgo de crédito con Python + scikit-learn sobre un dataset público de finanzas o telecom — mismas habilidades de Python, dominio distinto.</li>
+          <li>Proyecto: Repositorio en GitHub estructurado, con README explicando el valor de negocio (no solo código).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 14 NETWORKING -->
+  <div class="phase" data-idx="14">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#128225;</span>
+      <span class="sign-text">
+        <span class="eyebrow">RADIO DE LA CARRETERA</span>
+        <span class="phase-name">Networking y Freelance</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Al menos 1–2 proyectos publicados en GitHub (Fase 13) para tener algo que mostrar.</div>
+        <ul>
+          <li>Normal: Optimizar perfil de LinkedIn (Foto, banner, titular claro como "Data Analyst | Systems Engineering").</li>
+          <li>Normal: Unirse a 2 comunidades de datos en Discord o Reddit (ej. r/dataengineering).</li>
+          <li>Difícil: Escribir directo a 3 líderes de datos en LinkedIn mostrando un proyecto (Estrategia de Guerrilla).</li>
+          <li>Difícil: Completar un micro-proyecto freelance en Workana/Upwork (para ganar experiencia real, no dinero).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 15 INGLÉS Y ENTREVISTAS -->
+  <div class="phase" data-idx="15">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#127897;</span>
+      <span class="sign-text">
+        <span class="eyebrow">ÚLTIMA PARADA</span>
+        <span class="phase-name">Inglés Técnico y Entrevistas</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <div class="prereq"><strong>🔑 Requisitos previos:</strong> Ninguno técnico — puedes arrancar desde el día 1, en paralelo con cualquier fase.</div>
+        <div class="milestone"><strong>&#128172; COMUNICACIÓN:</strong> El código te consigue la entrevista, el inglés y las soft skills te consiguen el trabajo.</div>
+        <ul>
+          <li>Fácil: Celular, Windows, VS Code y DBeaver configurados 100% en inglés.</li>
+          <li>Fácil: Consumir la documentación de Microsoft y AWS exclusivamente en inglés.</li>
+          <li>Normal: Preparar respuestas en inglés (metodología STAR) para: "Tell me about yourself" y "Explain a complex project".</li>
+          <li>Difícil: Tomar al menos 3 clases de conversación 1-a-1 (italki/Preply) para simular entrevistas técnicas.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section-divider">
+  <div class="kicker">Ruta Paralela &middot; Independiente del roadmap de datos</div>
+  <h2>🎓 Tu Carrera Universitaria (UNIMINUTO)</h2>
+  <p>Esto no es parte de la autopista principal — corre aparte. Son las materias de tu malla de Ingeniería de Sistemas Virtual donde vale la pena meterle más atención, y qué enfocar en cada una.</p>
+</div>
+
+<div class="route secondary">
+  <!-- PHASE 16 MATERIAS UNIVERSIDAD -->
+  <div class="phase" data-idx="16">
+    <button class="sign" type="button">
+      <span class='exitnum icon'>&#127891;</span>
+      <span class="sign-text">
+        <span class="eyebrow">ANEXO ACADÉMICO</span>
+        <span class="phase-name">Materias Clave de tu Carrera</span>
+        <div class="phase-prog-wrap"><div class="phase-prog-fill"></div></div>
+      </span>
+      <span class="phase-meta"><span class="mini-progress"></span><span class="chevron">&#9662;</span></span>
+    </button>
+    <div class="phase-body-wrap">
+      <div class="phase-body">
+        <p><strong>Dominar a fondo (no solo aprobar):</strong></p>
+        <ul>
+          <li>Lógica de Programación (Sem. II): domina bucles, condicionales y funciones antes de tocar Python — es la base de todo lo que viene.</li>
+          <li>Fundamentos de Bases de Datos (Sem. II) + Administración de Bases de Datos (Sem. III) + Estructura de Datos (Sem. IV) + Sistemas Transaccionales (Sem. III): tu SQL de élite, servido por la universidad.</li>
+          <li>Programación Orientada a Objetos (Sem. IV) + Programación Avanzada (Sem. V): código limpio y organizado en clases — pesa directo cuando construyas en dbt/Airflow.</li>
+          <li>Redes y Comunicaciones (Sem. III) + Infraestructura TI (Sem. V) + Sistemas Operativos (Sem. VI): tu "antes de Cloud" — terminal, Linux, redes de verdad, no de memoria.</li>
+          <li>Probabilidad y Estadística (Sem. VIII): es tu Fase 6 completa, gratis dentro de la carrera. No la trates como relleno matemático.</li>
+          <li>Inteligencia Artificial (Sem. VII): tu Fase 11 en versión académica.</li>
+          <li>Inteligencia de Negocios y Minería de Datos (Sem. IX): la materia más alineada con tu carrera entera — es prácticamente un resumen de lo que quieres ser.</li>
+          <li>Sistemas Distribuidos (Sem. VII): el marco mental que necesitas antes de entender por qué existen Kafka o Spark.</li>
+        </ul>
+        <hr>
+        <p><strong>Jugadas estratégicas (que casi nadie aprovecha):</strong></p>
+        <ul>
+          <li>Investigación I y II (Sem. IX-X): hazlas sobre uno de tus proyectos del roadmap (pipeline de flota o predictor de tarifas), no sobre un tema genérico. Nota académica y proyecto de portafolio al mismo tiempo.</li>
+          <li>Electivas CPC (Sem. VIII, IX y X): si hay alguna de Big Data, Cloud o Machine Learning entre las opciones, tómala sin pensarlo dos veces.</li>
+          <li>Práctica Profesional (Sem. X): consíguela en una empresa que trabaje con datos si es posible — cuenta doble, como crédito académico y como experiencia real.</li>
+        </ul>
+        <hr>
+        <p><strong>Cumple bien, sin obsesionarte (tu energía extra no va aquí):</strong><br>
+        Cálculo Diferencial/Integral, Ecuaciones Diferenciales, Física Mecánica/Electromagnética, Geometría, Arquitectura de Computadores, Ingeniería Social, y todo el bloque Minuto de Dios (Proyecto de Vida, Cátedra MDD, Constitución Política, Ética, Responsabilidad Social). Cúmplelas bien, pero sin robarle tiempo a las de arriba.</p>
+        <div class="milestone"><strong>&#128204; PRIORIDAD INMEDIATA (vas en Semestre 4-5):</strong> Programación Orientada a Objetos, Infraestructura TI, Programación Avanzada y Sistemas Expertos. Estas son las que tienes justo enfrente ahora, no las de semestre 8 en adelante.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &#128663; El Centro de Mando de Alejandro &middot; <span class="accent">SQL &middot; Python &middot; Cloud &middot; Datos de flota</span>
+</footer>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'roadmap-alejandro-pro-final-v4';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e){ state = {}; }
+
+  var phases = Array.from(document.querySelectorAll('.phase'));
+  var allItems = document.querySelectorAll('.phase-body ul li');
+
+  // Initialization: Convert LIs to interactive task cards
+  allItems.forEach(function(li, idx){
+    var key = 'item-' + idx;
+    li.classList.add('task-item');
+    
+    // Auto-detect type based on text content
+    var text = li.innerHTML;
+    var type = 'theory';
+    if(text.includes('Fácil:') || text.includes('Normal:') || text.includes('Difícil:')) type = 'exercise';
+    else if(text.includes('Proyecto:') || text.includes('1. Dashboard') || text.includes('2. Analizador') || text.includes('3. Predictor') || text.includes('4. Pipeline') || text.includes('5. Comparador') || text.includes('Capstone')) type = 'project';
+    else if(text.includes('Microsoft PL') || text.includes('DP-900') || text.includes('AWS Certified') || text.includes('Databricks Certified')) type = 'cert';
+    
+    li.setAttribute('data-type', type);
+
+    // Create Badge HTML
+    var tagHtml = '';
+    if(type === 'exercise') tagHtml = '<span class="tag tag-exercise">Ejercicio</span>';
+    else if(type === 'project') tagHtml = '<span class="tag tag-project">Proyecto</span>';
+    else if(type === 'cert') tagHtml = '<span class="tag tag-cert">Certificación</span>';
+    else tagHtml = '<span class="tag tag-theory">Paso</span>';
+
+    // Create custom checkbox
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.className = 'task-checkbox';
+    cb.checked = !!state[key];
+    if(cb.checked) li.classList.add('done');
+    
+    // Wrap content
+    li.innerHTML = '';
+    li.appendChild(cb);
+    
+    var contentDiv = document.createElement('div');
+    contentDiv.className = 'task-content';
+    contentDiv.innerHTML = tagHtml + text;
+    li.appendChild(contentDiv);
+
+    // Click anywhere on the card
+    li.addEventListener('click', function(e){
+      if(e.target !== cb) { cb.checked = !cb.checked; } // toggle if clicked outside checkbox
+      state[key] = cb.checked;
+      li.classList.toggle('done', cb.checked);
+      if(cb.checked){
+        li.classList.remove('just-done');
+        void li.offsetWidth;
+        li.classList.add('just-done');
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateGlobalProgress();
+      updatePhaseProgress(li.closest('.phase'));
+    });
+  });
+
+  // Clean up one-shot "just marked done" animation class
+  document.addEventListener('animationend', function(e){
+    if(e.target.classList && e.target.classList.contains('just-done')){
+      e.target.classList.remove('just-done');
+    }
+  });
+
+  // Update specific phase progress
+  function updatePhaseProgress(phaseEl){
+    if(!phaseEl) return;
+    var items = phaseEl.querySelectorAll('.task-item');
+    if(!items.length) return;
+    var done = Array.from(items).filter(li => li.classList.contains('done')).length;
+    var total = items.length;
+    
+    var mini = phaseEl.querySelector('.mini-progress');
+    if(mini) mini.textContent = done + '/' + total;
+    
+    var fill = phaseEl.querySelector('.phase-prog-fill');
+    if(fill) fill.style.width = (done/total * 100) + '%';
+    
+    if(done === total && total > 0) phaseEl.classList.add('is-completed');
+    else phaseEl.classList.remove('is-completed');
+  }
+
+  // Update global metrics and gauge
+  function updateGlobalProgress(){
+    var totalTasks = allItems.length;
+    var doneTasks = 0;
+    var counts = { project: {t:0, d:0}, exercise: {t:0, d:0}, cert: {t:0, d:0} };
+    
+    allItems.forEach(function(li){
+      var isDone = li.classList.contains('done');
+      var type = li.getAttribute('data-type');
+      
+      if(isDone) doneTasks++;
+      if(counts[type]) {
+         counts[type].t++;
+         if(isDone) counts[type].d++;
+      }
+    });
+
+    var pct = totalTasks ? Math.round((doneTasks/totalTasks)*100) : 0;
+    
+    // Update Gauge (with a small "bump" pulse on the odometer number)
+    var odoEl = document.getElementById('odometer');
+    odoEl.textContent = pct + '%';
+    odoEl.classList.remove('odometer-bump');
+    void odoEl.offsetWidth;
+    odoEl.classList.add('odometer-bump');
+    document.getElementById('progress-detail').textContent = doneTasks + ' / ' + totalTasks;
+    var dashLen = 267;
+    document.getElementById('gauge-arc').setAttribute('stroke-dashoffset', String(dashLen - (dashLen*pct/100)));
+    document.getElementById('gauge-needle').setAttribute('transform', 'rotate(' + (-90 + (pct/100*180)) + ' 100 100)');
+
+    // Update Top Dashboard
+    if(document.getElementById('val-project')) document.getElementById('val-project').textContent = counts.project.d + '/' + counts.project.t;
+    if(document.getElementById('val-exercise')) document.getElementById('val-exercise').textContent = counts.exercise.d + '/' + counts.exercise.t;
+    if(document.getElementById('val-cert')) document.getElementById('val-cert').textContent = counts.cert.d + '/' + counts.cert.t;
+
+    // Move Car
+    var route = document.querySelector('.route');
+    var routeH = route ? route.offsetHeight - 90 : 0;
+    var car = document.getElementById('route-car');
+    if(car) car.style.top = Math.max(10, (routeH * (pct/100))) + 'px';
+  }
+
+  /* Accordion Logic */
+  document.querySelectorAll('.sign').forEach(function(btn){
+    var wrap = btn.nextElementSibling;
+    var phaseEl = btn.closest('.phase');
+    
+    function setOpen(open){
+      phaseEl.classList.toggle('is-open', open);
+      if(open) wrap.style.maxHeight = wrap.scrollHeight + 'px';
+      else wrap.style.maxHeight = 0;
+    }
+    
+    // Init state based on HTML class
+    setOpen(phaseEl.classList.contains('is-open'));
+    
+    btn.addEventListener('click', function(){
+      setOpen(!phaseEl.classList.contains('is-open'));
+    });
+  });
+  
+  window.addEventListener('resize', function(){
+    document.querySelectorAll('.phase.is-open .phase-body-wrap').forEach(function(w){
+      w.style.maxHeight = w.scrollHeight + 'px';
+    });
+  });
+
+  /* Scroll-reveal entrance animation for each phase (skips Phase 0, always visible) */
+  phases.forEach(function(p){
+    if(p.getAttribute('data-idx') !== '0'){ p.classList.add('reveal'); }
+  });
+  if('IntersectionObserver' in window){
+    var revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    phases.forEach(function(p){ revealObserver.observe(p); });
+  } else {
+    phases.forEach(function(p){ p.classList.add('visible'); });
+  }
+
+  /* Toast notifications */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg, isError){
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('error', !!isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2800);
+  }
+
+  /* Refresh every checkbox/card in the DOM from the current `state` object */
+  function refreshAllFromState(){
+    allItems.forEach(function(li, idx){
+      var key = 'item-' + idx;
+      var cb = li.querySelector('.task-checkbox');
+      var isDone = !!state[key];
+      cb.checked = isDone;
+      li.classList.toggle('done', isDone);
+    });
+    phases.forEach(updatePhaseProgress);
+    updateGlobalProgress();
+  }
+
+  /* Export progress to a downloadable JSON file */
+  document.getElementById('btn-export').addEventListener('click', function(){
+    try {
+      var payload = { savedAt: new Date().toISOString(), state: state };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'progreso-roadmap-alejandro-' + new Date().toISOString().slice(0,10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('✅ Progreso exportado');
+    } catch(err){
+      showToast('❌ No se pudo exportar', true);
+    }
+  });
+
+  /* Import progress from a previously exported JSON file */
+  var importInput = document.getElementById('import-file');
+  document.getElementById('btn-import').addEventListener('click', function(){
+    importInput.click();
+  });
+  importInput.addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try {
+        var parsed = JSON.parse(evt.target.result);
+        var newState = parsed && parsed.state ? parsed.state : parsed;
+        if(!newState || typeof newState !== 'object') throw new Error('formato inválido');
+        state = newState;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        refreshAllFromState();
+        showToast('✅ Progreso importado');
+      } catch(err){
+        showToast('❌ Archivo inválido', true);
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Initial runs
+  phases.forEach(updatePhaseProgress);
+  updateGlobalProgress();
+  setTimeout(updateGlobalProgress, 100);
+})();
+</script>
+
+</body>
+</html>
