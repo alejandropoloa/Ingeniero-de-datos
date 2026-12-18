@@ -42,3 +42,17 @@ Imagina que un programador novato intenta guardar toda la operación de **Copilo
    - `git commit -m "feat(fase-0): resolver mision 0.2 diseno 3NF copiloto y ramas git"`
 
 *(Cuando regresen tus tokens, solo escribe en el chat: `"Profe, califícame la Misión 0.2"`).*
+
+
+Respuestas
+
+- Tabla `conductores` (Grain: 1 fila = 1 conductor único):
+  - `id_conductor` (int64) [PK], `correo_conductor` (___), `ciudad_conductor` (___)
+- Tabla `vehiculos` (Grain: 1 fila = ___):
+  - `placa_vehiculo` (text) [PK], `id_conductor` (int64) [FK -> apunta a tabla ___], `consumo_km_galon` (___)
+- Tabla `planes` (Grain: 1 fila = 1 plan del catálogo):
+  - `id_plan` (int64) [PK], `plan_nombre` (___), `precio_plan_pesos` (___)
+- Tabla `pagos_suscripcion` (Grain: 1 fila = 1 cobro mensual a un conductor):
+  - `id_pago` (int64) [PK], `id_conductor` (int64) [FK -> apunta a ___], `id_plan` (int64) [FK -> apunta a ___], `mes_cobro` (text), `estado_pago` (___)
+
+  
