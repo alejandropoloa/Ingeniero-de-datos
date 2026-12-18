@@ -18,3 +18,10 @@ Imagínate que tu primo monta en Bello una mini-empresa con **5 carros** haciend
 1. **Ojo de Águila (Calidad de Datos):** Mira las filas 1 y 2 de `Carlos Pérez`. ¿Qué 2 problemas graves ves ahí que harían enloquecer un reporte a fin de mes si hubiera 50,000 filas?
 2. **Intuición de `NULL` vs `0`:** En el viaje 2 la `propina` está vacía, y en el viaje 3 dice `0`. En la vida real de un viaje, ¿cuál podría ser la diferencia entre "vacío (`NULL`)" y "`0`"?
 3. **Separar en Cajitas (Tu primer Modelo Relacional):** Si te prohibieran repetir el teléfono del conductor y el modelo del carro en cada viaje, ¿en cuántas tablas pequeñas partirías esa sábana gigante y cómo conectarías un viaje con su conductor?
+
+
+Respuestas
+
+1. El numero telefonico y el modelo del carro, ya que marca dos telefonos diferentes y dos modelos de carro distintos por la separacion de un espacio.
+2. En la vida real, pues el 0 significa que no incluyo propina y el NULL o vacio, significa o puedes varias ocasiones, como por ejemplo el viaje no ha sido terminado, cerrado.
+3. En 3 tablas repartiria, por ejemplo en la tabla conductor, agregaria El nombre y el numero, ya que pertenece especificamente al conductor, en la tabla vehiculo, agregaria la placa y el modelo y en la tabla viaje agregaria, fecha, id conductor (fk), id modelo_del_vehiculo, barrio, tarifa, propina, ya que ese si es cambiante normalmente y pertenecen a ese evento.

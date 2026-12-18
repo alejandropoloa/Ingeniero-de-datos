@@ -889,7 +889,7 @@
     </div>
 
     <!-- FASE 0 -->
-    <div class="phase glass" data-phase="f0" data-block="1">
+    <div class="phase glass is-open" data-phase="f0" data-block="1">
       <button class="sign" type="button">
         <span class="exitnum">0</span>
         <span class="sign-text">
@@ -906,11 +906,11 @@
             <div class="chisme-box"><strong>🗣️ Gancho Calle:</strong> Antes de meterle motor turbo a un carro, entiendes cómo conectan caja, chasis y frenos. Aquí entiendes cómo se guardan los datos en cajitas (Tablas, Llaves y Granularidad) antes de escribir código.</div>
           </div>
           <ul>
-            <li data-kind="theory">Verificar tu Kit Base activo (PostgreSQL 18, Python 3.13, Git, VS Code, DBeaver, Excel y Power BI Desktop) e instalar <code>DuckDB</code> + <code>uv</code> siguiendo <code>GUIA-INSTALACION-DESDE-CERO.md</code>.</li>
+            <li data-kind="theory" data-done="true" data-xp="50">Verificar tu Kit Base activo (PostgreSQL 18, Python 3.13, Git, VS Code 0% IA, DBeaver, Excel y Power BI Desktop), instalar <code>DuckDB</code> + <code>uv</code> y aprobar Defensa Física de Arquitectura (<strong>Sesión 1: 9.1/10</strong>).</li>
             <li data-kind="theory">Dominar Terminal básica (<code>cd</code>, <code>ls</code>, <code>mkdir</code>, rutas relativas/absolutas y secretos en <code>.env</code> + <code>.gitignore</code>).</li>
             <li data-kind="game">Juego: Completar los niveles principales de <a href="https://learngitbranching.js.org/?locale=es_ES" target="_blank">Learn Git Branching</a> para visualizar commits, ramas y merges.</li>
             <li data-kind="theory">Cimientos en Papel: Qué es <code>NULL</code> (≠ 0 ≠ vacío), Granularidad (<em>Grain</em>), Llave Primaria (PK) vs Foránea (FK), Normalización (1FN–3FN) vs Esquema Estrella (Hechos y Dimensiones).</li>
-            <li data-kind="bronce">Bronce: Resolver <code>Mision-01-Hoja-En-Blanco.md</code> (detectar errores de sábana única en flota de carros y partirla en tablas limpias).</li>
+            <li data-kind="bronce" data-done="true">Bronce: Resolver <code>Mision-01-Hoja-En-Blanco.md</code> (detectar errores de sábana única en flota de carros y partirla en tablas limpias — <strong>Aprobado: 9.0/10</strong>).</li>
             <li data-kind="plata">Plata: Crear repo local con Git, hacer 3 commits semánticos (<code>feat:</code>, <code>docs:</code>), crear rama <code>feature/modelo</code>, fusionarla y subirla a GitHub con <code>.gitignore</code> blindado.</li>
             <li data-kind="oro">Oro: Diseñar desde cero el diagrama Entidad-Relación (3NF) de la operación completa de Uber Medellín (conductores, vehículos, mantenimientos, viajes, pagos) y su versión Esquema Estrella.</li>
             <li data-kind="project">Proyecto Élite P01: <strong>Arquitectura de Datos de una Super-App Multi-Servicio (OLTP 3NF → Data Warehouse Kimball)</strong> con DDL real y generador de datos.</li>
@@ -1620,12 +1620,17 @@
 <script>
 (function(){
   var STORAGE_KEY = 'roadmap-alejandro-elite-2026-v1';
-  var saved = { checks: {}, grades: {}, tdahFocus: false };
+  var MENTOR_STATE = {
+    sessionGrades: [9.1, 9.0],
+    lastSync: '2026-12-17'
+  };
+  var saved = { checks: {}, grades: {}, mentorSynced: {}, tdahFocus: false };
   try {
     var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     if (raw && typeof raw === 'object') {
       saved.checks = raw.checks || {};
       saved.grades = raw.grades || {};
+      saved.mentorSynced = raw.mentorSynced || {};
       saved.tdahFocus = !!raw.tdahFocus;
     }
   } catch (e) {}
@@ -1667,7 +1672,8 @@
     items.forEach(function(li, idx) {
       var itemKey = pKey + '-t' + idx;
       var kind = li.getAttribute('data-kind') || 'theory';
-      var xp = XP_MAP[kind] || 15;
+      var customXp = parseInt(li.getAttribute('data-xp'), 10);
+      var xp = (!isNaN(customXp) ? customXp : XP_MAP[kind]) || 15;
       var tagMeta = TAG_LABELS[kind] || TAG_LABELS.theory;
 
       li.classList.add('task-item');
@@ -1676,6 +1682,14 @@
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.className = 'task-checkbox';
+      if (li.getAttribute('data-done') === 'true' && !saved.mentorSynced[itemKey]) {
+        saved.checks[itemKey] = true;
+        saved.mentorSynced[itemKey] = true;
+        persist();
+      } else if (saved.checks[itemKey] === undefined && li.getAttribute('data-done') === 'true') {
+        saved.checks[itemKey] = true;
+        persist();
+      }
       cb.checked = !!saved.checks[itemKey];
       if (cb.checked) li.classList.add('done');
 
@@ -1831,14 +1845,15 @@
       }
     });
 
-    // Bonus XP for passed Boss Grades >= 8.0
+    // Bonus XP for passed Boss Grades >= 8.0 + Mentor Session GPA Sync
     var gradeVals = Object.keys(saved.grades).map(function(k) { return saved.grades[k]; }).filter(function(v) { return typeof v === 'number' && !isNaN(v); });
     gradeVals.forEach(function(g) { if (g >= 9.3) totalXp += 50; });
 
+    var allGradesForGpa = (MENTOR_STATE.sessionGrades || []).concat(gradeVals);
     var gpaText = '— / 10';
-    if (gradeVals.length) {
-      var sumG = gradeVals.reduce(function(a, b) { return a + b; }, 0);
-      gpaText = (sumG / gradeVals.length).toFixed(1) + ' / 10';
+    if (allGradesForGpa.length) {
+      var sumG = allGradesForGpa.reduce(function(a, b) { return a + b; }, 0);
+      gpaText = (sumG / allGradesForGpa.length).toFixed(1) + ' / 10';
     }
 
     var pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
