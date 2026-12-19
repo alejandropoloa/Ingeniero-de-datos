@@ -10,8 +10,8 @@
 - **Ritmo Real Declarado:** `1 a 2 horas diarias` (~10–14 h/sem base + picos cuando el tema lo atrapa; trabaja 6–8 h en **InDrive + Uber**).
 - **Activo Secreto Brutal (`Copiloto` en `C:\Users\Alejandro\Downloads\Proyectos` — Solo Lectura):** Alejandro es creador de **`app.copiloto`** (App Android con telemetría de ofertas Room SQLite v4 + OCR + backend SaaS en **Supabase PostgreSQL** y pagos **MercadoPago**). Aunque los agentes escribieron ese código antes, aquí Alejandro aprenderá desde **0.0 absoluto** a construir con sus propias manos toda la analítica, BI y Data Engineering real de **su propio SaaS + telemetría de calle** (100% respetando Ley 1581 Habeas Data y sin tocar el repo original).
 - **Rango Actual:** 🛞 `Novato al Volante (Rango D)`
-- **XP Acumulada:** `140 XP` *(Próximo rango a los 500 XP: 🧭 Explorador de Datos)*
-- **Promedio General (GPA del Mentor):** `9.2 / 10.0`
+- **XP Acumulada:** `190 XP` *(Próximo rango a los 500 XP: 🧭 Explorador de Datos)*
+- **Promedio General (GPA del Mentor):** `9.1 / 10.0`
 - **Fase Activa:** `Fase 0 — El Garaje, Cimientos Mentales y Entorno Pro (~25 horas reales)`
 - **Regla de Hierro Activa:** 🔒 **Bloqueo Total de Nivel** — Prohibido avanzar si falla o duda (`≥ 8.5/10` real sin pistas + Speed-Coding `5-3-1` en herramientas de código / Speed-Debugging `5-3-1` en arquitectura).
 - **Entorno PC Auditado (100% Operativo):** 16 GB RAM · Git `2.54.0` (repo limpio en `main`, bomba `.git` en `C:\Users\Alejandro` eliminada) · VS Code `1.148` (Modo Espartano 0% IA) · PostgreSQL `18.4` (`localhost:5432`) + DBeaver · DuckDB `2.0.1` · Python `3.13.3` + `uv 0.13.14` · Excel + Power BI Desktop `2.160` (`es-CO`) ✅
@@ -24,7 +24,7 @@
 
 | Salida | Fase | Estado | Retos (B/P/O) | Nota Jefe | Proyecto Asociado |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **0** | El Garaje, Cimientos en Papel y Entorno Pro | 🟡 En curso | 2 / 4 | — / 10 | **P01:** Arquitectura Super-App (`3NF` → `Kimball`) |
+| **0** | El Garaje, Cimientos en Papel y Entorno Pro | 🟡 En curso | 3 / 4 | — / 10 | **P01:** Arquitectura Super-App (`3NF` → `Kimball`) |
 | **1** | Excel Avanzado Speedrunner y Power Query ETL | 🔒 Pendiente | 0 / 4 | — / 10 | **P02:** Simulador Financiero & Unit Economics Flota |
 | **2** | SQL de Élite y Pensamiento en Conjuntos | 🔒 Pendiente | 0 / 5 | — / 10 | **P03:** Auditoría Forense Anticorrupción (`SECOP II`) |
 | **3** | Power BI, DAX Profesional y Storytelling | 🔒 Pendiente | 0 / 4 | — / 10 | **P04:** Torre de Control BPO & Última Milla (RLS) |
@@ -50,7 +50,7 @@
 - **Siguiente Escalón en Fase 0:** Ramas de Git (`branch`, `checkout`/`switch`, `merge`) con *Learn Git Branching* (**+35 XP**) + Reto Plata `Mision-02-Reserva-Offline-Git-y-3NF.md` (**+50 XP**).
 
 ### 📌 Checkpoint de Pausa Activa (Retomar Exactamente Aquí)
-- **Estado actual (2026-12-17 noche):** **5 de 10 pasos de Fase 0 completados (`140 XP`, GPA `9.2/10`)** tras superar *Learn Git Branching* (niveles 1–4, **+35 XP**). **En bloqueo activo (`5.5/10`):** Reto Plata `Mision-02-Reserva-Offline-Git-y-3NF.md` (**+50 XP** pendientes) — debe corregir los 4 errores detectados (`float` en dinero, tipos por columna, `Grain` de `planes` vs `pagos`, y columnas `PK`/`FK`), guardar con `Ctrl+S` dentro del `.md` y ejecutar su `git commit`.
+- **Estado actual (2026-12-17 cierre nocturno):** **6 de 11 ítems de Fase 0 completados (`190 XP`, GPA `9.1/10`)**. Aprobó `Mision-02` (`Copiloto 3NF`, **9.0/10**, **+50 XP**) con commit real `dd3bb97`. **Próxima sesión en Fase 0:** Crear rama real `feature/modelo` en PowerShell, fusionarla (`git merge`), conectar y subir a GitHub (**Plata Git +50 XP**) + atacar el **Reto Oro (+100 XP)** rumbo al Proyecto `P01`.
 
 ### 🚨 Bitácora de Errores Prohibidos Repetir
 - **Lección previa detectada (Etapa Claude):** Git fue visto de forma superficial y en vacío (`git-practica` quedó vacía), causando olvido total por falta de práctica continua. **Regla activa desde el 5-dic:** Todo tema se ve hasta las tripas (bajo el capó) + Git se usará en **cada entrega** de todas las fases + preguntas sorpresa periódicas de repaso espaciado.
@@ -61,4 +61,4 @@
 | Inicio | Configuración Ecosistema Élite | Setup Maestro | — | — | +0 XP | Ecosistema creado desde cero. Listo para Diagnóstico y Misión 0.1. |
 | 2026-12-10 | Fase 0 — Sesión 1: Entorno Pro Completo y Primeros Principios (7 herramientas) | Turbo + Socrático + Zero-Mouse | Nivel Plata (Setup + Defensa Física) | **9.1 / 10** | **+50 XP** | Eliminó bomba `.git` en carpeta de usuario, blindó VS Code 0% IA a mano, probó Postgres 18 + DBeaver, instaló DuckDB 2.0.1 y `uv` 0.13.14, superó 3 bloqueos de nivel (Cliente/Servidor, Fila/Columna OLTP vs OLAP, `.gitignore`/techo Excel) y ejecutó su primer commit real (`f825944`). |
 | 2026-12-11 / 17 | Fase 0 — Sesión 2: Cimientos en Papel, Terminal, `Mision-01`, `3NF` vs Estrella + FinOps 0-Tokens | Turbo + Calle + Git Real (`2371288`) | Bronce + Terminal + Cimientos | **9.3 / 10** | **+55 XP** | Dominó tipos físicos, `NULL`, `Grain`, `PK`/`FK`, *Soft Delete* (`activo = false`), `1NF–3NF` vs Esquema Estrella (`Fact` vs `Dim`) y rutas en PowerShell (`10/10` en revancha). Se instaló `PLAN-MODO-CERO-TOKENS.md` + `Mision-02`. |
-| 2026-12-17 (Noche) | Fase 0 — Juego *Learn Git Branching* + Intento 1 `Mision-02` (`Copiloto 3NF`) | Offline 0-Tokens | Juego Aprobado / Plata Bloqueada | **8.8** *(Git)* / **5.5** *(M02 🔒)* | **+35 XP** *(Total: 140 XP)* | Superó niveles 1–4 de *Learn Git Branching* tras 1h de práctica intensa. `Mision-02` quedó en `5.5/10` 🔒 por usar `float` en pagos, tipar tablas en vez de columnas e invertir `planes` vs `pagos`. Pendiente revancha en archivo `.md` + commit. |
+| 2026-12-17 (Noche) | Fase 0 — Juego *Learn Git Branching* + Reto Plata `Mision-02` (`Copiloto 3NF`) | Offline 0-Tokens + Git Real (`dd3bb97`) | Juego + Plata Aprobados | **9.0 / 10** | **+85 XP** *(Total: 190 XP)* | Superó niveles 1–4 de *Learn Git Branching* (+35 XP) y tras 3 iteraciones estrictas dejó impecable el modelo `3NF` de 4 tablas de `Copiloto` (+50 XP, cero `float` en dinero, `FKs` apuntando a `conductores` y `planes`, commit `fix:` real `dd3bb97`). |
