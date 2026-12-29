@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Centro de Mando Élite — Alejandro Polo | Data Analyst → Data & AI Engineer Top 1%</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +30,7 @@
   }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; }
   body {
     background-color: var(--bg-deep);
     background-image:
@@ -40,7 +42,7 @@
     font-family: 'Inter', sans-serif;
     line-height: 1.58;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   a { color: var(--teal); text-decoration: none; border-bottom: 1px dashed rgba(45,212,191,0.4); transition: all .2s; }
@@ -709,11 +711,61 @@
     border-top: 1px solid rgba(255,255,255,0.05);
   }
 
+  @media (max-width: 860px), (hover: none) and (pointer: coarse) {
+    /* iOS WebKit 60/120fps scroll fix: disable fixed bg, multi-layer blur & layout-shifting animations */
+    body {
+      background-attachment: scroll !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    .glass, .nav-tab, .toast {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(18, 23, 34, 0.96);
+    }
+    .cockpit-bar {
+      position: relative;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(9, 11, 16, 0.98);
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .hero::before, .metric-icon, .phase-prog-fill, #flow-dash, #flow-arrow, .route-car {
+      animation: none !important;
+    }
+    .metric-card:hover, .tool-btn:hover, .chip-btn:hover, .task-item:hover, .info-card:hover, .sign:hover .exitnum {
+      transform: none !important;
+    }
+    .phase-body-wrap {
+      transition: none !important;
+    }
+    .phase:not(.is-open) .phase-body-wrap {
+      max-height: 0 !important;
+    }
+    .phase.is-open .phase-body-wrap {
+      max-height: none !important;
+    }
+    button, .sign, .task-item, .nav-tab, .filter-pill {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+
   @media (max-width: 640px) {
-    .phase, .block-banner { margin-left: 42px; }
-    .phase::before { left: -28px; width: 13px; height: 13px; top: 32px; }
-    .route-line, .route-car { left: 22px; }
-    .cockpit-inner { justify-content: center; }
+    .phase, .block-banner { margin-left: 36px; }
+    .phase::before { left: -24px; width: 12px; height: 12px; top: 28px; }
+    .route-line, .route-car { left: 18px; }
+    .cockpit-inner { justify-content: center; gap: 8px; }
+    .sprint-widget {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sprint-widget > * { flex-shrink: 0; }
+    .sign { padding: 15px 14px; gap: 11px; flex-wrap: wrap; }
+    .phase-body { padding: 6px 14px 18px; }
+    .hero { padding: 32px 14px 26px; }
   }
 </style>
 </head>
@@ -744,7 +796,7 @@
 
 <!-- HERO -->
 <div class="hero">
-  <div class="kicker">De Conductor en Medellín a Data Analyst &rarr; Data &amp; AI Engineer Top 1%</div>
+  <div class="kicker">De Conductor en Barranquilla a Data Analyst &rarr; Data &amp; AI Engineer Top 1%</div>
   <h1>El Centro de Mando de <span class="accent">Alejandro Polo</span></h1>
   <p class="sub">Ruta re-diseñada con ingeniería moderna (2026), aprendizaje dinámico anti-aburrimiento, retos calificables por medallas, proyectos únicos y estrategia exacta para salir de Uber al mes 5.</p>
 
@@ -1912,7 +1964,13 @@
     });
   });
 
-  window.addEventListener('resize', refreshAccordionHeights);
+  var lastWinWidth = window.innerWidth;
+  window.addEventListener('resize', function() {
+    if (Math.abs(window.innerWidth - lastWinWidth) > 2) {
+      lastWinWidth = window.innerWidth;
+      refreshAccordionHeights();
+    }
+  });
 
   // Expand / collapse all
   var allExpanded = false;
