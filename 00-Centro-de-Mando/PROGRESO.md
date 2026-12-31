@@ -12,7 +12,7 @@
 - **Ritmo Real Declarado:** `1 a 2 horas diarias` (~10–14 h/sem base + picos cuando el tema lo atrapa; trabaja 6–8 h en **InDrive + Uber**).
 - **Activo Secreto Brutal (`Copiloto` en `C:\Users\Alejandro\Downloads\Proyectos` — Solo Lectura):** Alejandro es creador de **`app.copiloto`** (App Android con telemetría de ofertas Room SQLite v4 + OCR + backend SaaS en **Supabase PostgreSQL** y pagos **MercadoPago**). Aunque los agentes escribieron ese código antes, aquí Alejandro aprenderá desde **0.0 absoluto** a construir con sus propias manos toda la analítica, BI y Data Engineering real de **su propio SaaS + telemetría de calle** (100% respetando Ley 1581 Habeas Data y sin tocar el repo original).
 - **Rango Actual:** 🛞 `Novato al Volante (Rango D)`
-- **XP Acumulada:** `390 XP` *(Próximo rango a los 500 XP: 🧭 Explorador de Datos)*
+- **XP Acumulada:** `450 XP` *(Próximo rango a los 500 XP: 🧭 Explorador de Datos)*
 - **Promedio General (GPA del Mentor):** `9.2 / 10.0`
 - **Fase Activa:** `Fase 0 — El Garaje, Cimientos Mentales y Entorno Pro (~25 horas reales)`
 - **Regla de Hierro Activa:** 🔒 **Bloqueo Total de Nivel** — Prohibido avanzar si falla o duda (`≥ 8.5/10` real sin pistas + Speed-Coding `5-3-1` en herramientas de código / Speed-Debugging `5-3-1` en arquitectura).
@@ -26,7 +26,7 @@
 
 | Salida | Fase | Estado | Retos (B/P/O) | Nota Jefe | Proyecto Asociado |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **0** | El Garaje, Cimientos en Papel y Entorno Pro | 🟡 En curso | 4 / 4 | — / 10 | **P01:** Arquitectura Super-App (`3NF` → `Kimball`) |
+| **0** | El Garaje, Cimientos en Papel y Entorno Pro | 🟡 En curso | 4 / 4 | — / 10 | **P01:** Arquitectura Super-App (`3NF` → `Kimball`) ✅ |
 | **1** | Excel Avanzado Speedrunner y Power Query ETL | 🔒 Pendiente | 0 / 4 | — / 10 | **P02:** Simulador Financiero & Unit Economics Flota |
 | **2** | SQL de Élite y Pensamiento en Conjuntos | 🔒 Pendiente | 0 / 5 | — / 10 | **P03:** Auditoría Forense Anticorrupción (`SECOP II`) |
 | **3** | Power BI, DAX Profesional y Storytelling | 🔒 Pendiente | 0 / 4 | — / 10 | **P04:** Torre de Control BPO & Última Milla (RLS) |
@@ -54,7 +54,7 @@
 - **Preferencia Visual Confirmada y Puntos a Vigilar:** Prohibido usar cajas ASCII pegadas lado a lado; usar siempre tablas Markdown limpias una debajo de otra o widgets interactivos con `generative_ui`. Vigilar que en tablas hijas nuevas los nombres de columnas correspondan a su entidad (no arrastrar nombres de otra tabla) y mantener nítida la separación entre columna física (`activo boolean`) y restricciones del motor (`NOT NULL`, `RESTRICT`).
 
 ### 📌 Checkpoint de Pausa Activa (Retomar Exactamente Aquí)
-- **Estado actual (2026-12-30 01:45 AM — pausa de descanso):** **Proyecto `P01` al 50% (`390 XP`, GPA `9.2/10`)**. Rama `feature/p01-superapp-arquitectura` abierta en vivo y **Parte 1 (`docs/01-modelo-oltp-3nf.md` — 7 tablas `3NF` de Super-App CaribeGo)** diseñada y aprobada (`9.0/10`). **Al retomar fresco:** 1) Ejecutar a mano `git status` → `git add` → `git commit` en la rama `feature/p01-superapp-arquitectura` y comprobar cómo cambia su hash de `41 bytes` mientras `main` sigue en `aefe884...`; 2) **Parte 2 de `P01`:** Transformar CaribeGo a **Esquema Estrella de Kimball** (`docs/02-modelo-analitico-kimball.md` + `README.md` ejecutivo + `git merge` a `main`); 3) **Examen Jefe de Fase 0 + Speed-Debugging `5-3-1` (+300 XP)** para desbloquear **Fase 1 (Excel Avanzado Speedrunner)**.
+- **Estado actual (2026-12-31 madrugada — `P01` 100% Completado):** **Proyecto `P01` finalizado al 100% (`450 XP`, GPA `9.2/10`)** con `docs/01-modelo-oltp-3nf.md`, `docs/02-modelo-analitico-kimball.md` y `README.md` ejecutivo listos para `merge` a `main` y `push` a GitHub. **Próxima sesión (Jefe Final de Fase 0):** Superar el **Examen Jefe de Fase 0 + Exposición Ejecutiva + Speed-Debugging `5-3-1` (+300 XP → salto a `750 XP` y ascenso a Rango C 🧭 Explorador de Datos)** para desbloquear oficialmente **Fase 1 (Excel Avanzado Speedrunner)**.
 
 ### 🚨 Bitácora de Errores Prohibidos Repetir
 - **Lección previa detectada (Etapa Claude):** Git fue visto de forma superficial y en vacío (`git-practica` quedó vacía), causando olvido total por falta de práctica continua. **Regla activa desde el 5-dic:** Todo tema se ve hasta las tripas (bajo el capó) + Git se usará en **cada entrega** de todas las fases + preguntas sorpresa periódicas de repaso espaciado.
@@ -69,3 +69,4 @@
 | 2026-12-19 (Madrugada) | Fase 0 — Ramas Reales Bajo el Capó (`.git/HEAD`, `switch`, `merge`), Despliegue a GitHub y Refuerzo `int64`/`NULL` | Turbo + Zero-Mouse + GitHub Real | Plata Git + GitHub | **9.2 / 10** | **+50 XP** *(Total: 240 XP)* | Construyó su primer merge en diamante (`4b74ef8`), desbloqueó `git-practica/`, reparó contagio de `NULL` y tipado `int64` (`fareMinor` en centavos vs `NUMERIC`), y publicó su repo en GitHub (`origin/main`). |
 | 2026-12-27 / 28 | Fase 0 — Simulador Visual Kimball + Reto Oro `Mision-03` (`Copiloto` `3NF` → Esquema Estrella) | Visual `generative_ui` + Code Review | **Reto Oro Aprobado** | **9.3 / 10** | **+100 XP** *(Total: 340 XP)* | Calentó tras pausa navideña (`8.7/10`) y diseñó completo el Esquema Estrella de Ofertas OCR (`fact_ofertas_ocr` + 5 dimensiones aplastadas + defensa `NULL` y `3NF` vs `Kimball`). |
 | 2026-12-30 (Madrugada) | Fase 0 — Proyecto `P01` (Parte 1/2): Git Internals (`41 bytes`), Trinchera CFO y Modelo `3NF` Super-App CaribeGo | Visual `generative_ui` + Socrático | **Bloque `3NF` Aprobado** | **9.0 / 10** | **+50 XP** *(Total: 390 XP)* | Rompió el mito de subcarpetas en Git (`.git/HEAD` + `.git/refs/heads/`), clavó `fondeado_por` de cupones (`10/10`), superó 2 bloqueos (`1:N` pagos/ítems y `activo boolean` vs `RESTRICT`) y dejó documentadas las 7 tablas `3NF` en `P01`. |
+| 2026-12-31 (Madrugada) | Fase 0 — Proyecto `P01` (Parte 2/2): Desbloqueo Git `.git/HEAD` + Esquema Estrella Kimball CaribeGo (Anti *Fan-Out* + Filas Centinela `0` + `README.md`) | Visual `generative_ui` + Analogía Física + Arquitecto | **Proyecto `P01` Completado** | **9.0 / 10** | **+60 XP** *(Total: 450 XP)* | Destrabó al `10/10` la mecánica física de `.git/HEAD` vs `refs/heads/` (3 cuadernos), diseñó `fact_ordenes` (`NOT NULL` total con centinelas `0` y pre-agregación anti *Fan-Out*) + 6 dimensiones y completó documentación ejecutiva de portafolio `P01`. |
